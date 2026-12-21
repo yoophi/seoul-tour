@@ -52,6 +52,8 @@ export function metroLayers($,layers,relief,toggleRelief,update){
    <div id="lineItems">
     <label><span><i style="background:#10ae67"></i>교육기관 영역 표시</span><input id="mark-education" type="checkbox" aria-describedby="educationNote"></label>
     <small id="educationNote">초·중·고와 대학의 경계에 점선과 1 m 벽을 표시합니다. 일부 경계와 입구는 추정이며 누락될 수 있습니다.</small>
+    <a href="./?demo=donggyo" class="schoolDemo">동교초 1,000명 입장 시뮬레이션 ↗</a>
+    <a href="./?demo=seongsan" class="schoolDemo">동교초 → 성산초 1,000명 이동 ↗</a>
     <label><span><i style="background:#c52a71"></i>추천 산책로 · ${courses.length}개</span><input type="checkbox" id="mark-walks"></label></div>
    <strong>생활시설</strong>
    ${Object.entries(categories).map(([k,v])=>'<label>'+chip(colors[k],v)+'<input type="checkbox" id="mark-'+k+'"></label>').join('')}

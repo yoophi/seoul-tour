@@ -1,5 +1,5 @@
 import {driveDemo} from './metro-drive.js'
-import {educationControl,paintEducation} from './education-layer.js'
+import {educationControl,loadEducation,paintEducation} from './education-layer.js'
 import {metroLayers} from './metro-layers.js'
 import {updateCompass} from './map-ui.js'
 import {loadHydro} from './ngii-water.js'
@@ -40,10 +40,16 @@ const canvas=$('#scene'),status=$('#status'),layers=layerSelection(true)
 const showDebug=debugPanel(update),prompts=promptPanel($)
 let boundaries,wetView=false
 if(NGII_ASSETS.roads&&new URLSearchParams(location.search).get('roads')==='ngii')Object.assign(layers,preset('roads'),{ngii:true,rivers:false})
-const driving=NGII_ASSETS.drive&&new URLSearchParams(location.search).get('drive')==='mangwon-gangnam'
-let driveFrame
+const demoName=new URLSearchParams(location.search).get('demo')
+const gathering=demoName==='donggyo'||demoName==='seongsan'
+if(gathering){
+ document.body.classList.add('donggyo')
+ Object.assign(layers,preset('all'),{traffic:false,education:true,ngii:false})
+}
+const driving=!gathering&&NGII_ASSETS.drive&&new URLSearchParams(location.search).get('drive')==='mangwon-gangnam'
+let demoFrame
 if(driving)Object.assign(layers,preset('all'),{ngii:true,traffic:false,rivers:true})
-const onlyRivers=!driving&&new URLSearchParams(location.search).get('rivers')==='only'
+const onlyRivers=!gathering&&!driving&&new URLSearchParams(location.search).get('rivers')==='only'
 let hydro
 const ngii=ngiiRoads(update,paint)
 let nav,stream,environment,walk,ride,cruise,panorama
@@ -215,10 +221,10 @@ function update(){
  pending=true
  requestAnimationFrame(now=>{
   pending=false
-  if(driving||driveFrame){
-   if(driveFrame){
+  if(gathering||driving||demoFrame){
+   if(demoFrame){
     riverFrame(sun.position,environment.elapsed,layers.ground&&(!hydro||layers.rivers))
-    driveFrame(now)
+    demoFrame(now)
    }
    return
   }
@@ -370,14 +376,17 @@ async function start(){
  const p=ground.geometry.attributes.position
  for(let i=0;i<p.count;i++)p.setY(i,heights[i]/10)
  ground.geometry.computeVertexNormals()
- if(driving){
+ if(driving||gathering){
   // Dedicated test URL. Leave saved camera, GPS, lighting and layer choices alone.
   environment={quarter:0,minutes:870,solar:solarDay('2026-04-20'),elapsed:0,ngii}
   applyLighting(sun,sky,environment)
+  if(gathering)await loadEducation()
   resize();paint()
-  const [data,city]=await Promise.all([load('ngii-roads/drive.json').then(r=>r.json()),streaming(scene,ground,height,update,renderer)])
+  const demo=gathering?import('./school-crowd.js'):load('ngii-roads/drive.json').then(r=>r.json())
+  const [data,city]=await Promise.all([demo,streaming(scene,ground,height,update,renderer)])
   stream=city
-  driveFrame=driveDemo({points:data.points,segments:data.segments,scene,stream,environment,layers,renderer,update,textureCanvas})
+  demoFrame=gathering?data.schoolCrowd({transfer:demoName==='seongsan',scene,stream,environment,layers,renderer,update,canvas,camera,view,sun,height}):
+   driveDemo({points:data.points,segments:data.segments,scene,stream,environment,layers,renderer,update,textureCanvas})
   status.hidden=true
   update()
   return
@@ -409,7 +418,7 @@ async function start(){
   ground:mapHeight,match,roadHeight:arrowHeight})
  nav=navigation(view,{update,gpsOverlay,pick,inspectFeature,height,ground:mapHeight,treesVisible:()=>layers.trees&&!elevation,showTrees,anchorRotation,showBikes,revealStation:subway.reveal,places:()=>[...campuses,...stations,...(stream?.places||[]).filter(nonStation)]})
  environment=timeline(sun,sky,update,()=>{
-  if(stream&&!pending&&!driveFrame){
+  if(stream&&!pending&&!demoFrame){
    const traffic=!layers.ngii&&layers.traffic&&document.body.dataset.lod==='3'
    if(!traffic&&(!wetView||view.span/innerWidth>=4.2))return
    riverFrame(sun.position,environment.elapsed,layers.ground&&!elevation&&(!hydro||layers.rivers))
@@ -430,13 +439,13 @@ async function start(){
   }),
   prepare:()=>prepareTour({ngii:true}),
   start(trail,initial){
-   if(driveFrame)return
+   if(demoFrame)return
    nav.stop()
    railSurface(null)
-   driveFrame=driveDemo({points:trail.points,segments:trail.segments,stops:trail.stops,initial,
+   demoFrame=driveDemo({points:trail.points,segments:trail.segments,stops:trail.stops,initial,
     scene,stream,environment,layers,renderer,update,textureCanvas,
     onExit:edit=>{
-     driveFrame=null
+     demoFrame=null
      if(edit)$('#walkStart').focus({preventScroll:true})
      else walk.close()
      update()

@@ -155,6 +155,10 @@ export function educationWalls(scene,ground){
  }
 }
 
+export async function loadEducation(){
+ if(!overlay)overlay=educationIndex((await import('./education-areas.json')).default)
+}
+
 export function educationControl(input,layers,repaint){
  const checkbox=input.type==='checkbox'
  const reflect=()=>{
@@ -165,7 +169,7 @@ export function educationControl(input,layers,repaint){
   if(active&&!overlay){
    input.disabled=true
    try{
-    overlay=educationIndex((await import('./education-areas.json')).default)
+    await loadEducation()
    }catch(error){
     console.error(error)
     input.title='교육기관 영역을 불러오지 못했습니다. 다시 시도해 주세요.'
