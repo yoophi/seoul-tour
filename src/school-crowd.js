@@ -6,7 +6,7 @@ import {floorHeight} from './walk-camera.js'
 import {renderDistrict} from './building-shadows.js'
 import {bearing,entrancePlan,walkerAt,world} from './donggyo-paths.js'
 
-function crowdModel(scene,count,positionAt){
+export function crowdModel(scene,count,positionAt){
  const transform=new T.Object3D(),matrix=new T.Matrix4(),cell=new T.Vector2(),color=new T.Color()
  const parts=blockyParts().map(({geometry,material,pose})=>{
   const mesh=new T.InstancedMesh(geometry,material,count)

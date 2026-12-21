@@ -72,7 +72,7 @@ export function obstacles(polygons,radius){
  return clear
 }
 
-function outside(p,clear,radius){
+export function outside(p,clear,radius){
  if(clear(p))return p
  const step=Math.max(.5,radius/10)
  for(let r=step;r<=Math.min(margin/2,60+radius);r+=step){

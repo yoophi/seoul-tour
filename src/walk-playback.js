@@ -1,4 +1,4 @@
-import {characters} from './kenney.js'
+import {characters,outfits} from './kenney.js'
 import {tourControls,playLabel} from './tour-controls.js'
 import {walkPlanner} from './walk-plan.js'
 import {advanceWalk} from './walk-route.js'
@@ -49,7 +49,6 @@ export function playback({scene,stream,update,nav,edit}){
    if(active())replan()
   }
  }
- const outfits={m:'탐험가',a:'주황 셔츠',b:'빨간 셔츠',c:'초록 티',e:'보라 티',f:'초록 재킷',i:'연구원',j:'경찰관',k:'빨간 재킷',l:'파란 코트',p:'청재킷',q:'정장'}
  const characterInputs=[$('walkCharacter'),$('rideCharacter')]
  function chooseCharacter(id){
   rig.setCharacter(id)

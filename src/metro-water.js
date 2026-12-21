@@ -1,5 +1,5 @@
 import * as T from 'three'
-import {width,depth} from './metro-grid.js'
+import {width,depth,left,north} from './metro-grid.js'
 
 export const cell=250,samples=40,step=cell/samples,pitch=samples+2,across=64
 const cols=width/cell,rows=depth/cell
@@ -8,6 +8,23 @@ export function unpackWater(bytes){
  const height=(bytes.length-offset)/(across*pitch)
  if(height<=0||height%pitch||height>4096)throw Error('서울 수면 자료 크기')
  return {lookup:bytes.subarray(0,offset),field:bytes.subarray(offset),height}
+}
+
+// Metres from the shoreline, positive on the water, as the shader's bank term.
+// Reads the same bilinear samples so gameplay agrees with the painted river.
+export function waterDepth(bytes){
+ const {lookup,field}=unpackWater(bytes),row=across*pitch
+ const sample=(i,j)=>Math.abs(field[j*row+i]-128)
+ return (x,z)=>{
+  const px=(x-left)/cell,pz=(z-north)/cell,tx=Math.floor(px),tz=Math.floor(pz)
+  if(tx<0||tz<0||tx>=cols||tz>=rows)return -64*step/6
+  const k=2*(tz*cols+tx)
+  if(!lookup[k])return -64*step/6
+  const u=(lookup[k]-1)*pitch+1+(px-tx)*samples-.5,v=(lookup[k+1]-1)*pitch+1+(pz-tz)*samples-.5
+  const i=Math.floor(u),j=Math.floor(v),fu=u-i,fv=v-j
+  const value=(sample(i,j)*(1-fu)+sample(i+1,j)*fu)*(1-fv)+(sample(i,j+1)*(1-fu)+sample(i+1,j+1)*fu)*fv
+  return (value-64)*step/6
+ }
 }
 
 // The overview terrain is also the fallback beneath LOD 1 blocks. Sampling

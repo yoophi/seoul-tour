@@ -41,10 +41,10 @@ const showDebug=debugPanel(update),prompts=promptPanel($)
 let boundaries,wetView=false
 if(NGII_ASSETS.roads&&new URLSearchParams(location.search).get('roads')==='ngii')Object.assign(layers,preset('roads'),{ngii:true,rivers:false})
 const demoName=new URLSearchParams(location.search).get('demo')
-const gathering=demoName==='donggyo'||demoName==='seongsan'
+const rts=demoName==='rts',gathering=rts||demoName==='donggyo'||demoName==='seongsan'
 if(gathering){
- document.body.classList.add('donggyo')
- Object.assign(layers,preset('all'),{traffic:false,education:true,ngii:false})
+ document.body.classList.add('demo')
+ Object.assign(layers,preset('all'),{traffic:false,education:!rts,ngii:false})
 }
 const driving=!gathering&&NGII_ASSETS.drive&&new URLSearchParams(location.search).get('drive')==='mangwon-gangnam'
 let demoFrame
@@ -380,12 +380,13 @@ async function start(){
   // Dedicated test URL. Leave saved camera, GPS, lighting and layer choices alone.
   environment={quarter:0,minutes:870,solar:solarDay('2026-04-20'),elapsed:0,ngii}
   applyLighting(sun,sky,environment)
-  if(gathering)await loadEducation()
+  if(layers.education&&gathering)await loadEducation()
   resize();paint()
-  const demo=gathering?import('./school-crowd.js'):load('ngii-roads/drive.json').then(r=>r.json())
+  const demo=rts?import('./rts-demo.js'):gathering?import('./school-crowd.js'):load('ngii-roads/drive.json').then(r=>r.json())
   const [data,city]=await Promise.all([demo,streaming(scene,ground,height,update,renderer)])
   stream=city
-  demoFrame=gathering?data.schoolCrowd({transfer:demoName==='seongsan',scene,stream,environment,layers,renderer,update,canvas,camera,view,sun,height}):
+  demoFrame=rts?data.rtsDemo({scene,stream,environment,layers,renderer,update,canvas,camera,view,sun,height}):
+   gathering?data.schoolCrowd({transfer:demoName==='seongsan',scene,stream,environment,layers,renderer,update,canvas,camera,view,sun,height}):
    driveDemo({points:data.points,segments:data.segments,scene,stream,environment,layers,renderer,update,textureCanvas})
   status.hidden=true
   update()

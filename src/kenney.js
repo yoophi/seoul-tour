@@ -7,6 +7,7 @@ import subway from './kenney/train-electric-subway-a.json' with {type:'json'}
 // Geometry and atlases live for the viewer lifetime, not a streamed cell.
 const cache=new Map()
 export const characters=[...character.ids]
+export const outfits={m:'탐험가',a:'주황 셔츠',b:'빨간 셔츠',c:'초록 티',e:'보라 티',f:'초록 재킷',i:'연구원',j:'경찰관',k:'빨간 재킷',l:'파란 코트',p:'청재킷',q:'정장'}
 const columns=character.columns,rows=characters.length/columns
 function atlasTexture(){
  const pixels=unzlibSync(Uint8Array.from(atob(character.atlas),c=>c.charCodeAt(0)))
