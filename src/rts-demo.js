@@ -234,6 +234,8 @@ export function rtsDemo({scene,stream,environment,layers,renderer,update,canvas,
  }
 
  let drag=null,panning=false
+ // The map's CSS default is a grab hand; units want the arrow until Space is held.
+ canvas.style.cursor='default'
  canvas.addEventListener('pointerdown',e=>{
   if(e.button!==0||e.altKey||panning)return
   drag={x:e.clientX,y:e.clientY,moved:false}
@@ -299,7 +301,7 @@ export function rtsDemo({scene,stream,environment,layers,renderer,update,canvas,
   else if(e.key==='Escape')choose([],false)
   else if(e.key.toLowerCase()==='s'&&!ctrl){for(const u of selected){u.goal=null;u.path=null;u.ticket=0}update()}
  })
- function release(){panning=false;orbit.mouseButtons.LEFT=null;canvas.style.cursor=''}
+ function release(){panning=false;orbit.mouseButtons.LEFT=null;canvas.style.cursor='default'}
  window.addEventListener('keyup',e=>{if(e.key==='Alt'||e.code==='Space')release()})
  window.addEventListener('blur',release)
 
