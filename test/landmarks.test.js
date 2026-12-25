@@ -1,3 +1,4 @@
+import {signatureSites} from '../src/signature-sites.js'
 import {civicSites} from '../src/civic-sites.js'
 import {fireSites} from '../src/fire-sites.js'
 import {danginSites} from '../src/dangin-sites.js'
@@ -23,7 +24,7 @@ import {makeLandmark,lightLandmark} from '../src/landmarks.js'
 import {regions} from '../src/regions.js'
 
 test('전용 모형의 모든 단계는 삼각형 예산 안에서 같은 좌표와 유효한 형상을 사용한다',()=>{
- assert.equal(sites.length,78+civicSites.length+fireSites.length+danginSites.length+parishSites.length+largeSites.length+hospitalSites.length+localSites.length+commercial.length+boroughHalls.length+parkSites.length+waterfront.length+citySites.length+riverSites.length+tourSites.length+yeouido.length)
+ assert.equal(sites.length,78+signatureSites.length+civicSites.length+fireSites.length+danginSites.length+parishSites.length+largeSites.length+hospitalSites.length+localSites.length+commercial.length+boroughHalls.length+parkSites.length+waterfront.length+citySites.length+riverSites.length+tourSites.length+yeouido.length)
  assert.equal(new Set(sites.map(s=>s.name)).size,sites.length)
  for(const site of sites)for(const [level,limit] of [[1,300],[1.5,1500],[2,8000],[3,20000]]){
   const group=makeLandmark(site,level)
@@ -104,7 +105,7 @@ test('투어 100곳은 각 단계에서 등록 높이와 일치하며 동일 위
 
 test('검사소와 주요 지붕은 네 단계에서 마감재가 같은 깊이를 차지하지 않는다',async()=>{
  const {execFileSync}=await import('node:child_process')
- const ids=['local-33881766','parc','parc2','gimpo','times','hall-jongno','large-33920499','yd-33975410']
+ const ids=['local-33881766','parc','parc2','gimpo','times','hall-jongno','large-33920499','yd-33975410',...signatureSites.map(s=>s.id)]
  const conflicts=execFileSync(process.execPath,['scripts/check-roofs.mjs',...ids],{encoding:'utf8'})
  assert.equal(conflicts,'')
 })

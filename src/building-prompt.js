@@ -53,6 +53,7 @@ function siteTarget(s){
  const {tile,id,name,x,z,rows,height,layer}=s
  const source=s.jamsil==='annex'?'scripts/jamsil.py · src/jamsil-halls.js':
   s.id==='tour-jamsilmain'?'src/tour-sites.js · src/jamsil-stadium.js':
+  s.signature?'scripts/signature_buildings.py · src/signature-models.js · '+s.feature:
   s.profile==='stands'?'scripts/large-buildings.tsv · src/jamsil-ballpark.js':
   s.jamsil&&s.large?'scripts/large-buildings.tsv · src/jamsil-halls.js':
   s.hospital?'scripts/hospitals.tsv · src/hospital-models.js · '+s.floors+'층 · '+(s.source==='estimate'?'높이 추정':'대장 높이'):
