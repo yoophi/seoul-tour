@@ -33,7 +33,11 @@ function controls(hud,update){
  #impact [data-result]{color:#f4fffc;background:#143d37;padding:9px 11px;border-radius:10px;margin:10px 0 0;word-break:keep-all}
  #impact [data-aim]{color:#975600}
  #impact:not([open]){width:190px}
- @media(max-height:550px),(max-width:720px){#impact{max-height:55dvh;top:calc(var(--t) + 52px)}}
+ @media(any-pointer:coarse),(max-width:720px),(max-height:550px){
+  #impact{top:calc(var(--t) + 60px);max-height:calc(100dvh - var(--stick) - var(--b) - var(--t) - 76px);overscroll-behavior:contain}
+  #impact summary{position:sticky;top:-12px;z-index:1;background:white;padding:10px 0;margin:-10px 0 0}
+ }
+ @media(max-width:560px) and (orientation:portrait){#impact{max-height:max(112px,calc(100dvh - var(--t) - var(--b) - 258px))}}
  </style>
  <summary>거인 실험실 <span>망원 · 150 m</span></summary>
  <p data-aim>조준 준비 중…</p>
@@ -98,6 +102,8 @@ export async function createImpact({scene,stream,update,height}){
   stop=options.stop
   rig.tilt=35
   rig.look(-242,0)
+  // Keep the starting target inside the right edge on narrow screens.
+  if(innerWidth<500)rig.zoom(500/innerWidth)
   ui=controls(hud,update)
   destruction=debris(scene,stream,report)
   stone=throwing({scene,stream,avatar,debris:destruction,world,ui})
