@@ -9,19 +9,19 @@ export function walkPlanner(driving=false){
   worker?.terminate()
   worker=null
  }
- function plan(points,{height,passThrough,delay=0},done){
+ function plan(points,{height,passThrough,delay=0,minFloors},done){
   cancel()
   if(passThrough){
    done(null,route(points))
    return
   }
-  if(delay)timer=setTimeout(()=>detour(points,height,done),delay)
-  else detour(points,height,done)
+  if(delay)timer=setTimeout(()=>detour(points,height,done,minFloors),delay)
+  else detour(points,height,done,minFloors)
  }
- function detour(points,height,done){
+ function detour(points,height,done,minFloors){
   const failure='경로를 계산하지 못했습니다. 다시 시도해 주세요.'
   let task
-  try{task=new Worker((driving?'./drive-worker.js':'./walk-worker.js')+dataVersion,{type:'module'})}
+  try{task=new Worker((driving?'./drive-worker.js':'./walk-worker.js')+dataVersion+(minFloors?'&floors=1':''),{type:'module'})}
   catch{done(failure);return}
   worker=task
   function finish({error,path,marks,adjusted,segments,gaps}){
@@ -31,7 +31,7 @@ export function walkPlanner(driving=false){
   }
   task.onmessage=e=>finish(e.data)
   task.onmessageerror=task.onerror=()=>finish({error:failure})
-  task.postMessage({points,height})
+  task.postMessage(minFloors?{points,height,minFloors}:{points,height})
  }
  return {plan,cancel}
 }

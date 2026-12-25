@@ -41,10 +41,10 @@ const showDebug=debugPanel(update),prompts=promptPanel($)
 let boundaries,wetView=false
 if(NGII_ASSETS.roads&&new URLSearchParams(location.search).get('roads')==='ngii')Object.assign(layers,preset('roads'),{ngii:true,rivers:false})
 const demoName=new URLSearchParams(location.search).get('demo')
-const rts=demoName==='rts',gathering=rts||demoName==='donggyo'||demoName==='seongsan'
+const game=demoName==='game',rts=demoName==='rts',gathering=game||rts||demoName==='donggyo'||demoName==='seongsan'
 if(gathering){
  document.body.classList.add('demo')
- Object.assign(layers,preset('all'),{traffic:false,education:!rts,ngii:false})
+ Object.assign(layers,preset('all'),{traffic:false,education:!rts&&!game,ngii:false})
 }
 const driving=!gathering&&NGII_ASSETS.drive&&new URLSearchParams(location.search).get('drive')==='mangwon-gangnam'
 let demoFrame
@@ -382,11 +382,12 @@ async function start(){
   applyLighting(sun,sky,environment)
   if(layers.education&&gathering)await loadEducation()
   resize();paint()
-  const demo=rts?import('./rts-demo.js'):gathering?import('./school-crowd.js'):load('ngii-roads/drive.json').then(r=>r.json())
+  const demo=game?import('./game.js'):rts?import('./rts-demo.js'):gathering?import('./school-crowd.js'):load('ngii-roads/drive.json').then(r=>r.json())
   const [data,city]=await Promise.all([demo,streaming(scene,ground,height,update,renderer)])
   stream=city
-  demoFrame=rts?data.rtsDemo({scene,stream,environment,layers,renderer,update,canvas,camera,view,sun,height}):
-   gathering?data.schoolCrowd({transfer:demoName==='seongsan',scene,stream,environment,layers,renderer,update,canvas,camera,view,sun,height}):
+  const context={scene,stream,environment,layers,renderer,update,canvas,camera,view,sun,height,ground}
+  demoFrame=game?data.gameMode(context):rts?data.rtsDemo(context):
+   gathering?data.schoolCrowd({...context,transfer:demoName==='seongsan'}):
    driveDemo({points:data.points,segments:data.segments,scene,stream,environment,layers,renderer,update,textureCanvas})
   status.hidden=true
   update()
