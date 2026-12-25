@@ -1,34 +1,17 @@
+import {tiledRoof} from './roofs.js'
 // Local +z faces the courtyard. All parts share the landmark's two materials.
 const tile=0x35434e,ridge=0x858983,red=0x9c402c,green=0x387368,door=0x265449
-const stone=0xc7bfb1,white=0xe0daca,ochre=0xd5a855
+const stone=0xc7bfb1,white=0xe0daca,ochre=0xd5a855,paving=0xd9d3c3
 
 export function palaceModel(kit,s){
- const {box,beam,skin,oval,near,fine,level}=kit
+ const {box,post,beam,skin,oval,near,fine,level}=kit
  const far=level===1
- // Sweep the eave up at both corners and ease the slope under the ridge.
- function roof(x,y,z,w,d,h,color,major){
-  const rows=(near?[0,.32,.68,1]:[0,1]).map(t=>{
-   const a=(w-d*.84*t)/2,b=d*(1-t*.988)/2
-   return [[-a,b],[0,b],[a,b],[a,0],[a,-b],[0,-b],[-a,-b],[-a,0]].map(([u,v])=>
-    [x+u,y+h*(.59*t+.41*t*t+(u&&v?.23:0)*(1-t)),z+v])
-  })
-  skin(rows,color)
-  if(far)return
-  const edge=rows[0],top=rows.at(-1)
-  skin([edge.map(([x,y,z])=>[x,y-.38,z]),edge],green)
-  box(x,y+h,z,w-d*.81,.38,.46,ridge)
-  if(!near)return
-  box(x,y-.26,z,w-1.6,.48,d-1.5,red)
-  for(const i of [0,2,4,6])for(let j=1;j<rows.length;j++)beam(rows[j-1][i],rows[j][i],.28,ridge)
-  if(!fine||!major)return
-  for(const i of [0,2])beam(top[i],[top[i][0]+(i?.48:-.48),y+h+.7,z],.44,ridge)
-  for(const i of [0,1,4,5])for(let k=1;k<16;k++){
-   const point=r=>r[i].map((v,j)=>v+(r[i+1][j]-v)*k/16)
-   for(let j=1;j<rows.length;j++)beam(point(rows[j-1]),point(rows[j]),.1,0x54616a)
-  }
- }
+ const grand=s.id==='hall'
+ // Stone joints, painted eaves and floodlight. The other halls follow later.
+ if(grand)Object.assign(kit,{kinds:{[stone]:2,[paving]:2,[green]:3},flood:[24,34,75]})
+ const gabled=['hall','injeong'].includes(s.id)
  // A recessed wall leaves room for freestanding columns. Gates remain open.
- function house(x,z,w,d,h=5,{base=1,double=false,open=false,blue=false,major=false}={}){
+ function house(x,z,w,d,h=5,{base=1,double=false,open=false,blue=false,major=false,type='hip'}={}){
   if(!open)box(x,base-4,z,w+2,8,d+2,stone)
   for(let i=0;i<=(double?1:0);i++){
    const a=w*(i?.76:1),b=d*(i?.76:1),y=base+i*(h+.9),gate=open&&!i
@@ -39,7 +22,7 @@ export function palaceModel(kit,s){
     for(const sign of [-1,1]){
      for(let j=0;j<=n;j++){
       const u=x+a*(j/n-.5),v=z+sign*b/2
-      box(u,y+h/2,v,.52,h+.3,.52,red)
+      post(u,y+h/2,v,.52,h+.3,.52,red)
       if(fine||major){
        box(u,y+.22,v,.82,.46,.82,white)
        box(u,y+h-.44,v,1.16,.52,1.16,green)
@@ -57,7 +40,10 @@ export function palaceModel(kit,s){
      for(let t=-1;t<=1;t++)box(x+t*.85,y+h-.87,z+b/2+.6,.39,.62,.08,ochre)
     }
    }
-   roof(x,y+h+.28,z,a+4,b+4,(double&&!i?.17:.31)*(b+4),blue?0x286492:tile,major&&(!double||i===1))
+   const skirt=double&&!i
+   // Bracket sets fill the gap between the beams and the eaves.
+   if(near&&grand&&major)box(x,y+h+.02,z,a+2.6,.62,b+2.6,green)
+   tiledRoof(kit,{x,y:y+h+.28,z,w:a+4,d:b+4,h:(skirt?.17:.31)*(b+4),type:skirt?'hip':type,color:blue?0x286492:tile,rim:green,white:grand&&(major||open),ends:major&&!skirt})
   }
  }
  // A long gallery has a narrow ridge and open bays on the court side.
@@ -65,28 +51,26 @@ export function palaceModel(kit,s){
   const rect=(y,w,h,d,c)=>box(x,y,z,vertical?d:w,h,vertical?w:d,c)
   rect(.4,len,6.8,3.7,0xa67758)
   if(!near){rect(4.2,len+1,1.7,6,tile);return}
+  tiledRoof(kit,{x,y:4.07,z,w:len,d:6.8,h:1.73,type:'gable',turn:vertical,color:tile,rim:green})
   const line=(a,y,b)=>vertical?[x+b,y,z+a]:[x+a,y,z+b]
-  skin([[-3.4,0,3.4].map(b=>line(-len/2,5.8-Math.abs(b)*.51,b)),
-         [-3.4,0,3.4].map(b=>line(len/2,5.8-Math.abs(b)*.51,b))],tile,false)
   for(const sign of [-1,1]){
    for(let j=0;j<=Math.ceil(len/4);j++){
     const [u,,v]=line(len*(j/Math.ceil(len/4)-.5),0,sign*2.16)
-    box(u,2,v,.37,4.2,.37,red)
+    post(u,2,v,.37,4.2,.37,red)
    }
    const [u,,v]=line(0,4,sign*2.6)
    box(u,3.88,v,vertical?.42:len,.56,vertical?len:.42,green)
   }
-  rect(5.8,len+.5,.32,.46,ridge)
   rect(3.84,len,.54,5.7,tile)
   rect(.28,len,.64,5.2,stone)
  }
  function court(w,back,front,gate,tiers){
-  const grand=tiers===2
+  const wide=tiers===2
   for(let i=0;i<tiers;i++){
-   const a=(s.id==='hall'?60:grand?48:36)-i*6,b=(s.id==='hall'?44:grand?35:26)-i*5,y=(i+1)*1.55
+   const a=(grand?60:wide?48:36)-i*6,b=(grand?44:wide?35:26)-i*5,y=(i+1)*1.55
    box(0,y-4,0,a,8,b,stone)
    if(!near)continue
-   box(0,y,0,a+.6,.32,b+.6,white)
+   box(0,y,0,a+.6,.32,b+.6,paving)
    for(let j=0;j<6;j++)box(0,y-1.84-j*.26,b/2+j*.48,9,4,.54,white)
    for(const sign of [-1,1]){
     box(sign*(a/4+2.5),y+1.15,b/2,a/2-5,.21,.24,white)
@@ -98,14 +82,14 @@ export function palaceModel(kit,s){
     if(!i)for(let j=b/2+6;j<front-6;j+=3.3)box(sign*7,.61,j,.64,1.45,.34,white)
    }
   }
-  house(0,0,grand?29:23,grand?19:14,grand?6.35:6,{major:true,double:grand,base:tiers*1.55})
+  house(0,0,wide?29:23,wide?19:14,wide?6.35:6,{major:true,double:tiers===2,base:tiers*1.55,type:gabled?'gablehip':'hip'})
   if(!w)return
   for(const sign of [-1,1]){
    wing(sign*w/2,(front-back)/2,front+back,true)
    if(!far)wing(sign*(w+gate)/4,front,(w-gate)/2)
   }
   if(!far)wing(0,-back,w)
-  house(0,front,gate,9,4.6,{open:true,base:0,double:s.id==='hall'})
+  house(0,front,gate,9,4.6,{open:true,base:0,double:grand,type:s.id==='injeong'?'gablehip':'hip'})
  }
  switch(s.id){
   case 'gilsang':
@@ -225,7 +209,7 @@ export function palaceModel(kit,s){
      for(const sign of [-1,1])box(24.5,1.1,z+sign*1.29,12,.78,.26,white)
     }
    }
-   roof(0,12,0,42,30,6.4,tile,true)
+   tiledRoof(kit,{y:12,w:42,d:30,h:6.4,color:tile,rim:green,ends:true})
    break
   case 'hyangwon':{
    oval(0,.14,0,11,1,11,stone,1,false,6)

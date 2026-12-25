@@ -1,6 +1,8 @@
 // World metres, clockwise from the local east axis. A precinct is batched as
 // one landmark. Its camera frame can be smaller than its culling bounds.
 export const precincts=[]
+// Slope of the terrace in front of Gwanghwamun, in metres per metre south.
+export const terraceFall=.037
 function place(id,name,x,z,ground,height,width,angle,rows,alias,frame=width){
  const tile='x'+Math.round(x/2000)+'z'+Math.round(z/2000)
  precincts.push({id,name,x,z,ground,height,width,angle,rows:{[tile]:rows},alias,tile,frame,layer:'other',royal:true})
@@ -11,7 +13,7 @@ place('gangnyeong','경복궁 강녕전',6500,-2730,47,14,279,2,[],'사정전 �
 place('injeong','창덕궁 인정전',7739,-2692,51,24,226,-6,[8461,6164,2781,7355,7380,6163,5042,5043,5044,7282],'고궁 5대궁 인정문',143)
 place('seonjeong','창덕궁 선정전',7794,-2716,50,13,264,11,
  [3946,5131,2831,2832,2833,3965,3966,3987,3988,3989,4001,5150,5189,5190,6267,6268,6284,6298,7415,7432,1650,1651,8556],'희정당 대조전 청기와',152)
-place('donhwa','창덕궁 돈화문',7641,-2515,40,16,220,-10,[8400,8458,8459,8460,1570,1572,5079,2780],'금천교',81)
+place('donhwa','창덕궁 돈화문',7641,-2515,40,16,220,-10,[8400,8458,8459,8460,1570,1572,5079,2780,1477,443,1571],'금천교',81)
 place('nakseon','창덕궁 낙선재',7948,-2596,48,10,149,22,[6312,1712,1713,1714,2907,4035,1729,4052,8571,8572],'석복헌 수강재',103)
 place('myeongjeong','창경궁 명정전',8075,-2615,38,15,290,-94,
  [7512,7502,5262,5263,6377,6378,1766,8655,1801],'고궁 5대궁 명정문 홍화문 문정전 옥천교',169)

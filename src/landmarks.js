@@ -134,6 +134,7 @@ export function makeLandmark(s,level){
 export function lightLandmark(group,dark,quarter=0){
  group.userData.season?.(quarter)
  group.userData.floodlit?.color.setScalar(1+dark*3.5)
+ if(group.userData.flood)group.userData.flood.value=dark
  const m=group.userData.lamp
  if(m){m.emissive.set(0xffcf92);m.emissiveIntensity=dark*.42}
 }

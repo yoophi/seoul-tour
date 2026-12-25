@@ -1,4 +1,4 @@
-import {precincts} from './palace-sites.js'
+import {precincts,terraceFall} from './palace-sites.js'
 
 // Each patch is in the building's own coordinate system. Keep the original
 // slopes outside its apron, including the hills of Changdeokgung's garden.
@@ -22,6 +22,10 @@ const plots=precincts.map(site=>{
  return {id,x,z,a,ground,distance}
 })
 // Use world coordinates on both sides of 2 km tile boundaries.
+// Gwanghwamun's terrace runs south from the gate, slightly downhill. The
+// palace wall needs level ground on both sides.
+plots.push({id:'gwanghwa',x:6480,z:-2298,a:Math.PI/180,ground:38,fall:(x,z)=>terraceFall*Math.max(0,z+2291),
+ distance:(x,z)=>Math.min(Math.max(Math.abs(x-6480)-64,Math.abs(z+2298)-7),Math.max(Math.abs(x-6480)-20,Math.abs(z+2270)-34))})
 // Chundangji crosses a tile boundary and has no building of its own.
 plots.push({id:'chundang',x:8060,z:-2970,a:0,ground:39,
  distance:(x,z)=>Math.max(Math.abs(x-8060-(z+2970)*.51)-50,Math.abs(z+2970)-73)})
@@ -37,7 +41,7 @@ export function preparePalaces(q,d){
   let best=36,value
   for(const p of local){
    const r=p.distance(x,z)
-   if(r<best){best=r;value=p.ground}
+   if(r<best){best=r;value=p.ground-(p.fall?.(x,z)||0)}
   }
   if(best<36){
    const t=Math.max(0,(best-7)/29)

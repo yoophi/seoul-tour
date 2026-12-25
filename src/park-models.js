@@ -1,3 +1,4 @@
+import {tentRoof} from './roofs.js'
 // All parts use the landmark batch, including non-building objects. Values
 // are in metres above the graded site. Lighting is shared with the skyline.
 const stone=0xd7cfbb,trim=0xf1e7cc,slate=0x47555a,bronze=0x44615b,gold=0xcc9035
@@ -131,31 +132,7 @@ function spiral({level,near,fine,ring,skin,oval}){
  }
 }
 
-// Upturned corners and sagging eaves. Use the same roof profile at every
-// level so the summit and ridges stay put on zoom.
-function roof({level,near,fine,beam,skin,oval,ring},n,r,y,h){
- const point=(i,f,dy)=>{
-  const a=(i+.5)*tau/n,depth=.5-Math.abs(i-Math.floor(i)-.5)
-  const b=Math.cos(Math.PI/n)/Math.cos((1-2*depth)*Math.PI/n)
-  return [r*f*b*Math.cos(a),y+dy*h+depth*-.14*h*f,r*f*b*Math.sin(a)]
- }
- const count=near?6:level===1?1:2
- const row=(f,dy)=>ring((a,i)=>point(i/count,f,dy),count*n)
- skin([row(1,0),row(.61,.22),row(.066,.87)],slate)
- oval(0,y+.925*h,0,r*.15,.15*h,r*.15,0x637675,.6,false,8)
- if(level===1)return
- skin([row(1,-.06),row(1,0)],0x85918a)
- skin([row(.58,-.22),row(1,-.06)],jade)
- for(let i=0;i<n;i++){
-  beam(point(i,1.03,.03),point(i,.6,.25),r*.034,0x899897)
-  beam(point(i,.6,.25),point(i,.053,.88),r*.03,0x899897)
-  if(fine)for(let j=1;j<10;j++){
-   const k=i+j/10
-   beam(point(k,1,.008),point(k,.59,.25),r*.011,0x626d73)
-   beam(point(k,.61,-.18),point(k,.98,-.06),r*.024,0xa86140)
-  }
- }
-}
+const roof=(k,n,r,y,h)=>tentRoof(k,{n,r,y,h,color:slate,rim:0x85918a,under:jade})
 
 function pavilion(k,s){
  const {box,oval,level,near,fine,beam}=k

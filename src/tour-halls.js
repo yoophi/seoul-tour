@@ -1,3 +1,4 @@
+import {tiledRoof} from './roofs.js'
 import {olympicStadium} from './jamsil-stadium.js'
 import {rect,scale} from './tour-shell.js'
 
@@ -58,24 +59,10 @@ function cathedral(k){
 }
 
 function traditional(k){
- const {s,near,far,box,trim,roof,wall,solid,outline,skin}=k
+ const {s,near,far,box,trim,roof,wall,solid,outline}=k
  const {w,d,height:h,tour:type}=s
  const museum=type==='pagoda',gate=type==='gate'
- function eaves(x,z,a,b,y,t){
-  const n=far?2:near?10:4
-  for(const f of [-1,1]){
-   const row=(width,depth,high,up)=>Array.from({length:n+1},(_,i)=>{
-    const u=2*i/n-1
-    return [x+a*width*u,high+up*u**4,z+f*b*depth]
-   })
-   const edge=row(.5,.5,y,(t-y)*.19)
-   skin([edge,row(.32,0,t,0)],roof,false)
-   if(!far)skin([edge,row(.5,.5,y-(t-y)*.11,(t-y)*.19)],wall,false)
-   const end=x+f*a*.5
-   skin([[[end,y+(t-y)*.19,z-b*.5],[end,y+(t-y)*.19,z+b*.5]],
-    [[x+f*a*.32,t,z-.01],[x+f*a*.32,t,z+.01]]],roof,false)
-  }
- }
+ const eaves=(x,z,w,d,y,top)=>tiledRoof(k,{x,y,z,w,d,h:top-y-(far?0:.19),type:'gablehip',color:roof,rim:wall})
  if(museum){
   solid(outline,-s.depth,h*.21,0xc7b7a0,0xb8a88d)
   box(0,h*.23,0,w*.58,h*.17,d*.64,0xe3d1aa)

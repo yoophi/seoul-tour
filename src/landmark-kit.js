@@ -1,4 +1,5 @@
 import * as T from 'three'
+import {heritageSurface} from './heritage-surface.js'
 
 // Batch solid parts by lighting behaviour. Bake orientation into vertices so
 // the walking camera can use the same indexed triangles as the renderer.
@@ -10,6 +11,12 @@ export function modelKit(site,level){
  function add(g,c,lit=false){parts[+lit].push([g,c])}
  function box(x,y,z,w,h,d,c,lit=false,angle=0){
   add(new T.BoxGeometry(w,h,d).rotateY(-angle).translate(x,y,z),c,lit)
+ }
+ // A column whose hidden ends are left out.
+ function post(x,y,z,w,h,d,c){
+  const g=new T.BoxGeometry(w,h,d),index=[...g.index.array]
+  index.splice(12,12);g.setIndex(index)
+  add(g.translate(x,y,z),c)
  }
  function oval(x,y,z,w,h,d,c,top=1,lit=false,n=segments){
   add(new T.CylinderGeometry(top,1,h,n).scale(w/2,1,d/2).translate(x,y,z),c,lit)
@@ -36,28 +43,35 @@ export function modelKit(site,level){
   add(g.scale(w/2,h,d/2).translate(x,y,z),c)
  }
  function finish(){
+  const {kinds,flood}=kit,night={value:0}
+  if(flood)group.userData.flood=night
   for(const [k,batch] of parts.entries()){
    if(!batch.length)continue
    const p=[],v=[],n=[],idx=[],rgb=new T.Color()
+   const grain=(flood||batch.some(([g])=>g.attributes.grain))&&[]
    for(const [g,tint] of batch){
     g.applyMatrix4(rot)
     const off=p.length/3
     rgb.set(tint)
     p.push(...g.attributes.position.array);n.push(...g.attributes.normal.array)
     for(let i=0;i<g.attributes.position.count;i++)v.push(rgb.r,rgb.g,rgb.b)
+    if(grain)grain.push(...g.attributes.grain?.array||Array.from({length:g.attributes.position.count},()=>[0,0,kinds?.[tint]||0]).flat())
     if(g.index)for(const i of g.index.array)idx.push(off+i)
     else for(let i=0;i<g.attributes.position.count;i++)idx.push(off+i)
     g.dispose()
    }
    const g=new T.BufferGeometry()
    for(const [key,data] of [['position',p],['normal',n],['color',v]])g.setAttribute(key,new T.Float32BufferAttribute(data,3))
+   if(grain)g.setAttribute('grain',new T.Float32BufferAttribute(grain,3))
    g.setIndex(idx)
    const mesh=new T.Mesh(g,new T.MeshLambertMaterial({vertexColors:true,side:T.DoubleSide}))
+   if(grain)heritageSurface(mesh.material,{night,flood,angle:site.angle})
    mesh.castShadow=mesh.receiveShadow=true
    group.add(mesh)
    if(k)group.userData.lamp=mesh.material
   }
   return group
  }
- return {level,near,fine,box,oval,dome,beam,add,skin,ring,finish,segments}
+ const kit={level,near,fine,box,post,oval,dome,beam,add,skin,ring,finish,segments}
+ return kit
 }

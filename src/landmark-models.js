@@ -1,6 +1,10 @@
 import {islandTerrace} from './dining-models.js'
+import {tiledRoof} from './roofs.js'
+import {terraceFall} from './palace-sites.js'
 import * as T from 'three'
 const {cos,sin,PI,abs}=Math
+// The painted band under a palace eave.
+const paint=0x387368
 const silver=0xc8d4d6,glass=0x477182,stone=0xe2daca,slate=0x384550,wood=0xa14732,jade=0x367369
 
 export function lotte({skin,ring,near,fine,level,beam}){
@@ -68,24 +72,53 @@ export function namsan({oval,near,level,beam,box,fine}){
   }
  }
 }
-function roof({skin,box,near,beam},w,d,y,h){
- const rows=[0,.3,1].map(t=>{
-  const a=(w-t*d*.91)/2,b=d*(1-t*.985)/2
-  return [[-a,b],[0,b],[a,b],[a,0],[a,-b],[0,-b],[-a,-b],[-a,0]].map(([x,z])=>[x,y+h*t+(x&&z?.22*h:0)*(1-t),z])
- })
- skin(rows,slate)
- skin([rows[0].map(([x,v,z])=>[x,v-.44,z]),rows[0]],jade)
- box(0,y-.25,0,w*.88,.5,d*.85,wood)
- box(0,y+h,0,w-d*.87,.42,.52,0x727878)
- if(near)for(const i of [0,2,4,6])for(let j=1;j<3;j++)beam(rows[j-1][i],rows[j][i],.33,0x838581)
+// Gwanghwamun's terrace (48.7 by 29.7 m, restored in 2023), its two haetae
+// and the palace wall. The ground falls with palace-grounds.js.
+function forecourt({box,post,beam,oval,dome,add,level,near}){
+ const [from,to]=[7,55.7],half=29.7/2,top=z=>.25-terraceFall*(z-from)
+ for(const side of [-1,1]){
+  box(side*41.5,.3,0,42,7,1.5,stone)
+  if(level===1)box(side*41.5,4.1,0,42.4,.7,2.6,slate)
+  else tiledRoof({box,beam,add,level,near:false,skin(){}},{x:side*41.5,y:3.7,w:42.4,d:2.8,h:.9,type:'gable',color:slate})
+ }
+ for(const [w,rise,c] of [[2*half,0,stone],[7,.07,0xe9dfc8]]){
+  const g=new T.BoxGeometry(w,2,to-from).translate(0,rise-1,(from+to)/2),p=g.attributes.position
+  for(let i=0;i<p.count;i++)p.setY(i,p.getY(i)+top(p.getZ(i)))
+  add(g,c)
+ }
+ if(level===1)return
+ const rail=0xe6e0d2,dark=0x8b8474
+ for(const side of [-1,1]){
+  const x=side*(half-.3)
+  for(const y of [.42,.95])beam([x,top(from+1)+y,from+1],[x,top(to)+y,to-.4],.22,rail)
+  if(near)for(let i=0;i<=16;i++){
+   const z=from+1+i*(to-from-1.4)/16
+   post(x,top(z)+.55,z,.36,1.15,.36,rail);box(x,top(z)+1.2,z,.46,.2,.46,rail)
+  }
+  // Haetae face the avenue beyond the end of the terrace.
+  const u=side*10,v=to+3,y=top(v)-.25
+  box(u,y+.6,v,2.3,1.7,3.6,stone)
+  oval(u,y+2.3,v-.3,1.5,1.8,2.5,dark,.8)
+  oval(u,y+3.1,v+.75,1.3,1.3,1.3,dark,.9)
+  dome(u,y+3.7,v+.8,1.5,.75,1.6,dark)
+  if(near)for(const leg of [-1,1]){
+   box(u+leg*.45,y+1.95,v+1.1,.42,1.4,.55,dark)
+   box(u+leg*.5,y+4.05,v+.45,.3,.5,.3,dark)
+  }
+ }
 }
 export function gate(kit,s){
- const {box,near,add,level}=kit
+ const {box,post,near,add,level}=kit
  const palace=s.id==='palace',east=s.id==='east',w=palace?41:30,h=palace?9:7
+ const roof=(w,y,h,ends)=>tiledRoof(kit,{y,w,d:14,h,color:slate,rim:palace?paint:jade,white:palace,ends:palace&&ends})
+ if(palace){
+  Object.assign(kit,{kinds:{0xbab1a0:2,[stone]:2,[paint]:3},flood:[23,45,75]})
+  forecourt(kit)
+ }
  if(level===1){
   box(0,h/2,0,w,h,14,stone)
   for(const y of [h+3,h+9]){
-   box(0,y,0,w-7,6,9,wood);roof(kit,w-3,14,y+2,3)
+   box(0,y,0,w-7,6,9,wood);roof(w-3,y+2,3)
   }
   return
  }
@@ -101,9 +134,14 @@ export function gate(kit,s){
  for(let i=0;i<2;i++){
   const a=w-6-i*3,y=h+i*5.5
   box(0,y+2,0,a,4,8,jade,true)
-  if(level>1)for(const sign of [-1,1])for(let k=0;k<=5;k++)box(a*(k/5-.5),y+2,sign*4.1,.76,4.2,.72,wood)
+  if(level>1)for(const sign of [-1,1])for(let k=0;k<=5;k++)post(a*(k/5-.5),y+2,sign*4.1,.76,4.2,.72,wood)
   box(0,y+3.8,0,a+2,.68,10,wood)
-  roof(kit,a+5,14,y+4.3,i?4.6:3)
+  if(palace&&level>1)box(0,y+3.2,0,a+1.1,.7,9.3,paint)
+  roof(a+5,y+4.3,i?4.6:3,i)
+ }
+ if(palace&&near){
+  box(0,h+7.3,5.15,5,1.75,.3,0x17191a)
+  for(const x of [-1.5,0,1.5])box(x,h+7.3,5.33,.95,1.05,.08,0xe2b955)
  }
  if(east&&level>1)for(let i=0;i<20;i++){
   const a=(i+.5)*PI/21
