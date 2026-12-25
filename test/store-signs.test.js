@@ -56,10 +56,10 @@ test('편의점·카페·외식 간판은 확인한 건물의 해당 층 바깥�
   }
  }
  assert.deepEqual(totals,{CU:2558,'7-ELEVEN':1674,GS25:2675,emart24:555,
-  STARBUCKS:473,"McDonald's":92,LOTTERIA:162,'BURGER KING':111,KFC:81})
+  STARBUCKS:472,"McDonald's":92,LOTTERIA:162,'BURGER KING':111,KFC:81})
  assert.deepEqual(lines,{CU:2173,'7-ELEVEN':1419,GS25:2286,emart24:473,
-  STARBUCKS:387,"McDonald's":77,LOTTERIA:133,'BURGER KING':86,KFC:63})
- assert.deepEqual(levels,[2888,5362,131])
+  STARBUCKS:386,"McDonald's":77,LOTTERIA:133,'BURGER KING':86,KFC:63})
+ assert.deepEqual(levels,[2887,5362,131])
 })
 
 test('망원 상세 청크에서 간판과 외벽의 선택 및 레이어가 일치한다',()=>{

@@ -33,6 +33,7 @@ import {crossing} from './bridge-models.js'
 import {cityModel,officeGrid} from './city-models.js'
 import {parkModel} from './park-models.js'
 import {districtModel} from './district-models.js'
+import {seoulLibrary,postTower} from './signature-models.js'
 import {palaceModel} from './palace-models.js'
 import {lotte,namsan,gate,ddp,peace,arena,parc,museum,raim,station,islands,tanks,garden} from './landmark-models.js'
 import * as T from 'three'
@@ -65,7 +66,9 @@ function assembly({box,oval,dome,near,fine,beam,level}){
   for(let j=0;j<8;j++)beam(point(j),point(j+1),.33,0x46786c)
  }
 }
-const builders={baekwoo,'samjung-hotel':samjungHotel,'meridien-seoul':meridienSeoul,'samseong-167':samseong167,'kcc-annex':kccAnnex,'seocho-gallery':seochoGallery,'lion-factory':lionFactory,'leaders-one':leadersOne,'rainbow-seocho':rainbow,'sporex-seocho':sporex,'seoun-main':seounMain,'garden-suite':gardenSuite,'science-centre':scienceCentre,'youth-library':youthLibrary,kukkiwon:kukkiwonModel,assembly,lotte,namsan,sung:gate,ddp,peace,kspo:arena,palace:gate,parc,parc2:parc,museum,dome:arena,raim,east:gate,station,islands,tanks,garden}
+const builders={
+ 'seoul-library':seoulLibrary,'post-tower':postTower,
+ baekwoo,'samjung-hotel':samjungHotel,'meridien-seoul':meridienSeoul,'samseong-167':samseong167,'kcc-annex':kccAnnex,'seocho-gallery':seochoGallery,'lion-factory':lionFactory,'leaders-one':leadersOne,'rainbow-seocho':rainbow,'sporex-seocho':sporex,'seoun-main':seounMain,'garden-suite':gardenSuite,'science-centre':scienceCentre,'youth-library':youthLibrary,kukkiwon:kukkiwonModel,assembly,lotte,namsan,sung:gate,ddp,peace,kspo:arena,palace:gate,parc,parc2:parc,museum,dome:arena,raim,east:gate,station,islands,tanks,garden}
 export function makeLandmark(s,level){
  const kit=modelKit(s,level)
  if(s.park==='roses'){
