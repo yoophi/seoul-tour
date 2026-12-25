@@ -23,6 +23,7 @@ import {sixtyThree} from './tower.js'
 import {stadium} from './stadium.js'
 import {tunnelOverlay} from './underground.js'
 import {paintNgii} from './ngii-roads.js'
+import {sidewalks} from './sidewalks.js'
 import {roadPaint} from './metro-markings.js'
 import * as T from 'three'
 import {cityMaterial} from './city.js'
@@ -279,6 +280,7 @@ export function detail(q,d){
  if(fixtures)root.add(fixtures)
  const lower=groundRoads(q,d.roads)
  const stripes=roadPaint(root,d,lower)
+ const paving=sidewalks(root,d,lower)
  let markings,signals,source
  let bank
  const scenery=walkScenery(root,q,d)
@@ -300,6 +302,7 @@ export function detail(q,d){
   const creek=view.course?.id==='cheonggye'
   if(creek&&!bank)bank=bankRoads(q,d,lower,view.course)
   const roads=creek?bank:lower
+  paving(close&&level===3&&l.ground&&l.roads&&!view.course&&!view.walking,scale)
   stripes(level>=2&&l.roads,l.ground,view.span,dark,roads)
   const ngii=l.ngiiSource?.cell(q,d)
   lights.apply(l,ngii?.roads||(l.roads?roads:null),environment)

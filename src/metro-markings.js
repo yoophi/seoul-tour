@@ -23,6 +23,28 @@ export function clip(poly,axis,bound,sign){
  }
  return out
 }
+// One cell owns each clipped polygon. Split again along every terrain
+// triangle boundary so paving follows steep grades without floating.
+export function terrainFaces(poly,d,emit){
+ const stride=500/(d.terrain.length-1)
+ for(const axis of [0,1]){
+  const low=axis?d.z:d.x
+  poly=clip(clip(poly,axis,low,1),axis,low+500,-1)
+ }
+ if(poly.length<3)return
+ let pieces=[poly.map(([x,z,u,v])=>[x,z,u,v,x+z])]
+ for(const axis of [0,1,4]){
+  const values=pieces.flatMap(face=>face.map(v=>v[axis]))
+  const end=Math.max(...values)
+  for(let k=Math.floor(Math.min(...values)/stride)+1;k*stride<end;k++){
+   const split=k*stride
+   pieces=pieces.flatMap(face=>face.some(p=>p[axis]<split)&&face.some(p=>p[axis]>split)?
+    [clip(face,axis,split,-1),clip(face,axis,split,1)]:[face])
+  }
+ }
+ for(const face of pieces)emit(face)
+}
+
 const paint={median:[.76,0xb4b6a4],zebra:[.48,0xfff9ec],center:[.23,0xffbf49],edge:[.18,0xfff3cf],dash:[.23,0xfff9ec],curb:[.35,0xa69c8c]}
 export function markingGeometry(d){
  const fixed={pos:[],color:[],index:[]},broken={pos:[],color:[],index:[]}
