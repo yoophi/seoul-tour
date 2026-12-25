@@ -102,3 +102,20 @@ test('상업 타워 조명은 실제 모델의 층 간격과 삼성타운 상단
   assert.match(shader.fragmentShader,/totalEmissiveRadiance/)
  }
 })
+
+test('높이 12 m 이상 전용 모형은 창 단위로 켜지고 궁궐·성문은 통째로 비춘다',async()=>{
+ const {sites}=await import('../src/landmark-sites.js')
+ const {facade,makeLandmark}=await import('../src/landmarks.js')
+ const by=id=>sites.find(s=>s.id===id)
+ for(const s of sites){
+  const f=facade(s)
+  if(f)assert.ok(f.grid[0]>=0&&f.grid[1]>1&&f.grid[1]<16,s.id+' '+f.grid)
+ }
+ for(const id of ['tour-trade','tour-center1','parc','lotte','yd-33976685']){
+  assert.equal(facade(by(id)).hall,false,id)
+  assert.ok(makeLandmark(by(id),2).userData.windowTime,id)
+ }
+ assert.equal(facade(by('coex')).hall,true)
+ assert.equal(facade(by('yd-33956525')).hotel,true)
+ for(const id of ['sung','palace','namsan','ddp'])assert.equal(facade(by(id)),undefined)
+})

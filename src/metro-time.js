@@ -16,13 +16,15 @@ export function applyLighting(sun,sky,state){
  // Interpolate in linear light. Keep the window schedule independent of sun intensity.
  const twilight=smooth(y,-.105,.07),day=smooth(y,.03,.57)
  state.nightClock=nightClock(state)
- state.dark=1-smooth(y,-.10,.15)
+ sun.userData.dark=state.dark=1-smooth(y,-.10,.15)
  sun.position.set(x,y,z)
  sun.color.lerpColors(amber,daySun,day)
- sun.intensity=smooth(y,0,.19)*(1.96-.18*day)
+ // By day the sun leads and the sky only fills, so walls and shadows read clearly.
+ // Their sum stays near white on level ground: there is no tone mapping to catch more.
+ sun.intensity=smooth(y,0,.19)*(3.1-.45*day)
  sky.color.lerpColors(nightSky,twilightSky,twilight).lerp(daySky,day)
  sky.groundColor.lerpColors(nightGround,dayGround,twilight)
- sky.intensity=.43+1.09*twilight+.23*day
+ sky.intensity=.43+.94*twilight-.39*day
  // The same elevation occurs twice. Tint the existing lights around each horizon
  // crossing, with only the sky and ground contributing below the horizon.
  // Keep a blue afterglow after the sun disappears instead of reaching

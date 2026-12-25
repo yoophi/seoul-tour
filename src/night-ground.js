@@ -44,7 +44,10 @@ export function groundLights(material,d){
    #ifdef USE_MAP
    if(streetStrength.x+streetStrength.y>0. && sampledDiffuseColor.g<sampledDiffuseColor.r*1.45){
     vec2 glow=texture2D(streetField,vec2(vMapUv.x,1.-vMapUv.y)).rg*streetStrength;
-    totalEmissiveRadiance+=glow.x*vec3(.13,.095,.055)+glow.y*vec3(.20,.10,.038);
+    totalEmissiveRadiance+=glow.x*vec3(.21,.145,.076)+glow.y*(vec3(.20,.10,.038)+glow.y*vec3(.26,.13,.05));
+    // Lamp heads. Soften them from afar, where their even spacing would dominate.
+    float afar=smoothstep(.0012,.004,fwidth(vMapUv.x)+fwidth(vMapUv.y));
+    totalEmissiveRadiance+=pow(glow.x,7.)*vec3(.95,.64,.33)*(1.-.75*afar);
    }
    #endif`)
  }

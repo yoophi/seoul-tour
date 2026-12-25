@@ -7,6 +7,7 @@ import {sites,replacements} from '../src/landmark-sites.js'
 import {buildingLayer} from '../src/model-layers.js'
 import {elevation,inside} from '../src/geography.js'
 import {regions} from '../src/regions.js'
+import underground from '../src/underground-buildings.json' with {type:'json'}
 
 const [header,...rows]=readFileSync('scripts/large-buildings.tsv','utf8').trimEnd().split('\n').map(r=>r.split('\t'))
 const records=rows.map(r=>Object.fromEntries(header.map((key,i)=>[key,r[i]])))
@@ -55,7 +56,7 @@ test('대형 건물의 모든 조각에서 원래 레이어와 기초가 유지�
  assert.equal(count,325)
 })
 
-test('영등포역은 선택점과 일치하는 5225번 한 동만 대체하고 2109번은 합치지 않는다',()=>{
+test('영등포역은 선택점과 일치하는 5225번 한 동만 대체하고 역 앞 지하상가 2109번은 합치지 않는다',()=>{
  const row=tile('x0z2','public').buildings[5225]
  const {buildings}=tile('x0z2')
  assert.deepEqual(buildings[5225],row)
@@ -69,5 +70,5 @@ test('영등포역은 선택점과 일치하는 5225번 한 동만 대체하고 
  assert.match(sitePlace(s).alias,/경인로 846.*롯데백화점/)
  const skip=replacements('x0z2',buildings)
  assert(skip.has(buildings[5225]))
- assert(!skip.has(buildings[2109]))
+ assert(underground.x0z2.includes(2109))
 })

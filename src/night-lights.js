@@ -65,27 +65,52 @@ export function lightProfiles(d,origin,index,ends,count){
  return out
 }
 
-// Large glazed towers use a single emissive material, separate from city.js.
-// Work in facade metres so the bright strips line up with the existing floors.
-export function towerWindows(material,[base,pitch,split=1000],seed,hotel){
+// Custom buildings use a single emissive material, separate from city.js.
+// Work in facade metres so the lit rows line up with the existing floors.
+// Halls (shops, stations, museums) and every podium light up as a whole.
+export function towerWindows(material,[base,pitch,split=1000],seed,hotel,hall=false){
  const time={value:1200}
  material.onBeforeCompile=shader=>{
   shader.uniforms.towerGrid={value:[base,pitch,split,seed]}
   shader.uniforms.towerTime=time
   shader.uniforms.towerHotel={value:hotel}
-  shader.vertexShader='varying vec2 frontage;\n'+shader.vertexShader.replace('#include <begin_vertex>',`#include <begin_vertex>
-   frontage=vec2(dot(position.xz,vec2(normal.z,-normal.x)),position.y);`)
-  shader.fragmentShader='varying vec2 frontage; uniform vec4 towerGrid; uniform float towerTime; uniform bool towerHotel;\n'+shader.fragmentShader.replace('#include <emissivemap_fragment>',`#include <emissivemap_fragment>
-   if(emissive.r>0. && frontage.y>towerGrid.x){
-    float start=frontage.y<towerGrid.z?towerGrid.x:towerGrid.z;
-    float row=floor((frontage.y-start)/towerGrid.y);
-    float bay=floor(frontage.x/(towerHotel?4.:10.));
-    float unit=fract(sin(dot(vec2(bay,row)+towerGrid.w,vec2(13.7,27.9)))*377.3);
-    float cutoff=towerHotel?1320.+unit*205.:1140.+unit*243.;
+  shader.uniforms.towerHall={value:hall}
+  shader.vertexShader='varying vec3 site;\n'+shader.vertexShader.replace('#include <begin_vertex>',`#include <begin_vertex>
+   site=position;`)
+  shader.fragmentShader='varying vec3 site; uniform vec4 towerGrid; uniform float towerTime; uniform bool towerHotel,towerHall;\n'+shader.fragmentShader.replace('#include <emissivemap_fragment>',`#include <emissivemap_fragment>
+   // The face normal, not the shared one, keeps panes even on a round tower.
+   vec3 facing=normalize(cross(dFdx(site),dFdy(site)));
+   vec2 across=facing.zx*vec2(1.,-1.)/max(.001,length(facing.xz));
+   bool open=towerHall||site.y<towerGrid.x;
+   float start=open?0.:site.y<towerGrid.z?towerGrid.x:towerGrid.z;
+   vec2 cell=vec2(dot(site.xz,across)/(open?3.:towerHotel?4.:2.5),(site.y-start)/(open?4.5:towerGrid.y));
+   vec2 size=fwidth(cell);
+   if(emissive.r>0.){
+    float pane=fract(sin(dot(floor(cell)+towerGrid.w,vec2(13.7,27.9)))*377.3);
+    // Office tenants take whole floors, so a row mostly switches together.
+    float tenant=fract(sin(floor(cell.y)*17.3+towerGrid.w*91.)*431.7);
+    float unit=towerHotel?pane:fract(tenant+.25*pane);
+    float cutoff=open?1290.+towerGrid.w*90.:towerHotel?1320.+unit*205.:1140.+unit*243.;
     float late=1.-smoothstep(cutoff-14.,cutoff+14.,towerTime);
     float share=max(late,smoothstep(1800.,1880.,towerTime));
-    float lit=max(share*step(.17,unit),.64*step(towerHotel?.76:.94,unit));
-    vec3 tone=towerHotel?vec3(1.,.95,.86):mix(vec3(.89,1.1,1.3),vec3(.46,1.07,2.17),unit);
+    // Panes smaller than a pixel would flicker, so settle on their average.
+    // A wall seen at an angle loses its columns first and keeps its floors.
+    vec2 f=fract(cell),clear=1.-smoothstep(vec2(.35),vec2(.9),size);
+    float column=smoothstep(.02,.07,f.x)*(1.-smoothstep(.93,.98,f.x));
+    float row=mix(.68,smoothstep(.12,.2,f.y)*(1.-smoothstep(.82,.9,f.y))*(open?.6+.6*f.y:.5+.8*f.y),clear.y);
+    float power=mix(open?.55:.6,(open?.35+.5*pane:mix(.25,1.5,pane*pane))*column,clear.x)*row,lit;
+    vec3 tone;
+    if(open){
+     lit=max(share,.1);tone=vec3(1.,.9,.74);
+    }else if(towerHotel){
+     lit=mix(max(.58*share,.09),max(share*step(.42,unit),.64*step(.86,unit)),clear.x);
+     tone=mix(vec3(1.,.8,.56),vec3(1.,.97,.93),fract(pane*7.3));
+    }else{
+     lit=mix(max(.52*share,.04),max(share*step(.42,tenant)*mix(.88,step(.12,pane),clear.x),.8*mix(.05,step(.95,pane),clear.x)),clear.y);
+     tone=mix(vec3(1.,.86,.66),vec3(.72,1.,1.35),step(.62,tenant));
+    }
+    lit*=power;
+    if(abs(facing.y)>.7){lit=.22*share;tone=vec3(1.,.9,.74);}
     totalEmissiveRadiance*=tone*(.035+lit);
    }`)
  }

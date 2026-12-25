@@ -169,6 +169,7 @@ body.panning #scene{cursor:move}
  #debugPanel{max-height:min(44dvh,calc(100dvh - 180px))}
 }
 .modelChoice{display:flex;align-items:center;justify-content:space-between}
+#glowTest{padding:4px 8px;margin-top:6px;background:#e7efe9;border-radius:8px;font-size:12px}
 #forceLod{font:inherit;color:inherit;background:#e7efe9;border:0;padding:4px 8px;border-radius:8px}
 #walkMarks{position:fixed;inset:0;pointer-events:none;overflow:hidden}
 #walkMarks button{position:absolute;transform:translate(-50%,-50%);pointer-events:auto;touch-action:none;cursor:move;border:2px solid white;background:var(--active);box-shadow:0 2px 7px #14282e55;color:white;min-width:29px;min-height:29px;padding:0 6px;font-size:13px}
@@ -835,6 +836,7 @@ button.tourToggle:hover,button.tourExit:hover{background:#e6f3ef}
  <label class="modelChoice">모델 비교 <select id="forceLod">
   <option value="0">자동</option><option value="1">LOD 1</option><option value="1.5">LOD 1.5</option><option value="2">LOD 2</option>
  </select></label>
+ <div class="modelChoice"><button id="glowTest">야간 불빛 번짐 재기</button><output id="glowResult" for="glowTest"></output></div>
  <dl>
   <dt>화면 표시 / 필요</dt><dd id="loadCounts"></dd>
   <dt>주변 준비 / 대상</dt><dd id="warmCounts"></dd>

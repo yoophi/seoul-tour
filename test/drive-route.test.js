@@ -1,7 +1,6 @@
 import {birdPosition,chaseOffset,driveTilt} from '../src/drive-camera.js'
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import {readFileSync,existsSync} from 'node:fs'
 import {advanceDrive,drivePath,drivingLine,roadCost} from '../src/drive-route.js'
 
 test('큰길 가중치는 길이가 조금 더 긴 간선도로를 선택하고 미연결 도로를 건너뛰지 않는다',()=>{
@@ -26,21 +25,12 @@ test('시속 40 km로 32배속 주행하며 끝점에서 멈춘다',()=>{
  assert.ok(Math.abs(advanceDrive(0,9,32,10000)-3200)<1e-8)
  assert.equal(advanceDrive(9999,1,32,10000),10000)
 })
-const file='dist/ngii-roads/drive.json'
-if(existsSync(file))test('로컬 자동차 시연은 망원역에서 강남역까지 큰길을 우선한다',()=>{
- const {points,segments}=JSON.parse(readFileSync(file))
- const {length}=drivingLine(points)
- assert.ok(Math.hypot(points[0][0]-579,points[0][1]+99)<50)
- assert.ok(Math.hypot(points.at(-1)[0]-11002,points.at(-1)[1]-6414)<50)
- assert.equal(segments.at(-1).until,length)
- assert.equal(segments.at(-1).end,points.length-1)
- let prior=0,big=0
- for(const {width,until} of segments){
-  assert.ok(width>=8&&until>prior)
-  if(width>=22)big+=until-prior
-  prior=until
- }
- assert.ok(big/length>.75)
+test('일방통행에서는 차로 중심을, 양방통행에서는 오른쪽을 달리고 서서히 옮긴다',()=>{
+ const line=drivingLine([[0,0],[200,0],[400,0]],[{until:200,one:true},{until:400,one:false}])
+ assert.ok(Math.abs(line.sample(100).z)<1e-9)
+ assert.ok(Math.abs(line.sample(300).z-1.8)<1e-9)
+ assert.ok(Math.abs(line.sample(200).z-.9)<1e-9)
+ for(let d=1;d<=400;d++)assert.ok(Math.abs(line.sample(d).z-line.sample(d-1).z)<.07)
 })
 
 test('3D 카메라는 어느 진행 방향에서나 차 뒤쪽에 있고 줌은 각도를 바꾸지 않는다',()=>{

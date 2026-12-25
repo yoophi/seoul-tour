@@ -44,7 +44,17 @@ test('해가 낮을 때 직사광은 더 따뜻하고 하늘색과 밝기는 점
   samples.push([sun.color.b,sun.intensity,sky.color.r,sky.intensity])
  }
  assert.ok(samples[90][0]<samples.at(-1)[0])
- samples.slice(1).forEach((v,i)=>v.forEach((n,j)=>assert.ok(Math.abs(n-samples[i][j])<.06)))
+ samples.slice(1).forEach((v,i)=>v.forEach((n,j)=>assert.ok(Math.abs(n-samples[i][j])<(j===1?.095:.06))))
+})
+
+test('낮에는 햇빛이 하늘빛을 이끌되 수평면 밝기가 흰색을 크게 넘지 않는다',()=>{
+ const sun=new DirectionalLight(),sky=new HemisphereLight()
+ for(const date of ['2026-06-21','2026-09-23','2026-12-21']){
+  const solar=solarDay(date)
+  applyLighting(sun,sky,{solar,minutes:solar.noon})
+  assert.ok(sun.intensity>2.3*sky.intensity,date)
+  assert.ok((sun.intensity*sun.position.y+sky.intensity)/Math.PI<1.15,date)
+ }
 })
 
 test('난간 표식은 기존 32cm 상단 벽에만 남고 지붕과 창문은 구분된다',()=>{
@@ -74,4 +84,11 @@ test('같은 태양 고도에서 아침은 금빛, 저녁은 붉은빛을 띠며
  assert.equal(sample(solar.noon).sun.getHex(),0xfff6e8)
  assert.equal(sample(0).sky.getHex(),0x88a7db)
  assert.deepEqual(sample(solar.dawn+30),morning)
+})
+
+test('불빛 번짐이 쓰는 어둠 값은 낮에 0이고 밤에 1이다',()=>{
+ const sun=new DirectionalLight(),sky=new HemisphereLight()
+ const dark=minutes=>(applyLighting(sun,sky,{solar:solarDay('2026-04-20'),minutes}),sun.userData.dark)
+ assert.equal(dark(13*60),0)
+ assert.equal(dark(23*60),1)
 })

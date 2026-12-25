@@ -1,3 +1,4 @@
+import underground from '../src/underground-buildings.json' with {type:'json'}
 import meridien from '../src/meridien-seoul.json' with {type:'json'}
 import gallery from '../src/seocho-gallery.json' with {type:'json'}
 import {danginOpen} from '../src/dangin-sites.js'
@@ -141,6 +142,8 @@ export function bake(q,d,onBlocks){
  // Carry the surveyed ground outlines even when a custom mesh replaces
  // a row in the rendering chunks. Walking loads only tiles along its route.
  const footprints=d.buildings.map(row=>row[0])
+ // Nothing to walk or drive around above an underground station.
+ for(const i of underground[q.id]||[])footprints[i]=[]
  // The former roadside building is open parking. The two smaller rows
  // already lie inside the hall. Preserve the collision array's row indices.
  if(q.id===gallery.tile)footprints[gallery.rows[q.id][0]]=gallery.walk

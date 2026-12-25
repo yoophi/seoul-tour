@@ -24,10 +24,10 @@ export function walkPlanner(driving=false){
   try{task=new Worker((driving?'./drive-worker.js':'./walk-worker.js')+dataVersion,{type:'module'})}
   catch{done(failure);return}
   worker=task
-  function finish({error,path,marks,adjusted,segments,gaps}){
+  function finish({error,path,marks,adjusted,segments,gaps,streets}){
    if(worker!==task)return
    cancel()
-   done(error,error?null:{...route(path,marks),adjusted,segments,gaps})
+   done(error,error?null:{...route(path,marks),adjusted,segments,gaps,streets})
   }
   task.onmessage=e=>finish(e.data)
   task.onmessageerror=task.onerror=()=>finish({error:failure})

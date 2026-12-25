@@ -11,7 +11,7 @@ export function lotte({skin,ring,near,fine,level,beam}){
   return [r*u(cos(a)),y,r*u(sin(a))]
  }
  const n=level===1?4:near?18:9
- skin(Array.from({length:n+1},(_,i)=>ring(a=>point(a,i?493*i/n:-6))),0x6997ac)
+ skin(Array.from({length:n+1},(_,i)=>ring(a=>point(a,i?493*i/n:-6))),0x6997ac,true,true)
  for(const side of [-1,1]){
   const m=near?16:6
   const rows=[493,520,555].map(y=>Array.from({length:m+1},(_,i)=>{
@@ -171,7 +171,7 @@ export function arena({oval,dome,near,beam,level},s){
 
 export function parc({box,near,fine,beam},s){
  const h=s.height,red=0xb93627
- box(0,h*.5-5.18,0,44,h+9.64,48,0x477084)
+ box(0,h*.5-5.18,0,44,h+9.64,48,0x477084,true)
  for(const sign of [-1,1]){
   for(const u of [-1,1]){
    box(22*sign,h/2,24*u,3.4,h,3.4,red)
@@ -188,7 +188,7 @@ export function parc({box,near,fine,beam},s){
  }
  for(let i=1;i<=5;i++)box(0,h*i/5-1.25,0,46,2.35,50,red)
  if(near)for(let i=1;i<(s.id==='parc'?69:53);i+=fine?1:2){
-  box(0,h*i/(s.id==='parc'?69:53),0,44.15,.68,48.15,0x8faab5,i%4===1)
+  box(0,h*i/(s.id==='parc'?69:53),0,44.15,.68,48.15,0x8faab5)
  }
  box(0,h-.25,0,38,.5,42,slate)
 }

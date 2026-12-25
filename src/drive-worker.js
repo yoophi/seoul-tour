@@ -1,4 +1,4 @@
-import {addRoads,roadPlanner,driveConflicts} from './drive-network.js'
+import {readRoads,roadPlanner,driveConflicts} from './drive-network.js'
 import {walkTiles} from './walk-detour.js'
 import {dataVersion} from './metro-grid.js'
 
@@ -15,28 +15,28 @@ async function readTiles(tiles,path,accept){
 }
 
 async function plan(locations){
- const buildings=new Map()
- // Keep short trips local. Widen the search for detours such as river crossings.
- for(const margin of [2000,6500]){
-  const roads=new Map()
-  await readTiles(walkTiles(locations,margin),id=>'ngii-roads/'+id+'.bin',
-   (q,rows)=>addRoads(roads,q,rows))
-  const find=roadPlanner(roads)
-  let blocked
-  for(let pass=0;pass<12;pass++){
-   const trip=find(locations,blocked)
-   if(trip.error){
-    if(margin===6500)return trip
-    break
-   }
-   const tiles=walkTiles(trip.points,1)
-   await readTiles(tiles.filter(q=>!buildings.has(q.id)),id=>'metro-data/'+id+'-walk.bin'+dataVersion,
-    (q,rows)=>buildings.set(q.id,rows.map(poly=>poly.map(([x,z])=>[q.x+x,q.z+z]))))
-   blocked=driveConflicts(trip,tiles.flatMap(q=>buildings.get(q.id)))
-   if(!blocked.size)return {path:trip.points,marks:trip.marks,segments:trip.segments,gaps:trip.gaps}
-  }
+ const response=await fetch('drive.json'+dataVersion)
+ if(!response.ok)throw Error(String(response.status))
+ const rows=await response.json(),roads=readRoads(rows)
+ const buildings=new Map(),find=roadPlanner(roads)
+ const blocked=new Set()
+ for(let pass=1;;pass++){
+  const trip=find(locations,blocked),known=blocked.size
+  if(trip.error)return trip
+  const tiles=walkTiles(trip.points,1)
+  await readTiles(tiles.filter(q=>!buildings.has(q.id)),id=>'metro-data/'+id+'-walk.bin'+dataVersion,
+   (q,rows)=>buildings.set(q.id,rows.map(poly=>poly.map(([x,z])=>[q.x+x,q.z+z]))))
+  for(const id of driveConflicts(trip,tiles.flatMap(q=>buildings.get(q.id))))blocked.add(id)
+  // Stop when no other way is worth trying, even if a building stays on the road.
+  if(blocked.size===known||pass===24)return {path:trip.points,marks:trip.marks,segments:trip.segments,gaps:trip.gaps,streets:nearby(readRoads(rows),trip.points)}
  }
- return {error:'건물을 피할 수 있는 도로를 찾지 못했습니다. 지점을 옮겨 주세요.'}
+}
+
+// Only the roads that the minimap can reach from this trip.
+function nearby(roads,path){
+ const cells=new Set()
+ for(const [x,z] of path)for(let i=-2;i<=2;i++)for(let j=-2;j<=2;j++)cells.add((Math.floor(x/500)+i)+','+(Math.floor(z/500)+j))
+ return [...roads.values()].map(r=>r.points).filter(p=>p.some(([x,z])=>cells.has(Math.floor(x/500)+','+Math.floor(z/500))))
 }
 
 self.onmessage=async({data:{points}})=>{

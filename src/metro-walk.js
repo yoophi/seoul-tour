@@ -172,10 +172,8 @@ export function walking({view,pick,project,height,ground,nav,update,scene,stream
   setEdit(true)
  }
  button.onclick=()=>open(false)
- if(drive){
-  $('drive').hidden=$('drive').disabled=false
-  $('drive').onclick=()=>open(true)
- }
+ $('drive').hidden=$('drive').disabled=false
+ $('drive').onclick=()=>open(true)
  $('walkDone').onclick=()=>setEdit(false)
  // Undo in reverse insertion order. Moving a point preserves its slot.
  $('walkUndo').onclick=()=>{
@@ -213,7 +211,7 @@ export function walking({view,pick,project,height,ground,nav,update,scene,stream
  button.disabled=false
  const params=new URLSearchParams(location.search)
  const walk=params.get('walk'),course=byCourse(walk)
- if(drive&&params.get('drive')==='edit')open(true)
+ if(params.get('drive')==='edit')open(true)
  else if(walk==='market'){setEdit(true);example()}
  else if(course&&params.get('trip')!=='1')startCourse(course)
  return {tour,get editing(){return editing},draw,add,close:()=>setEdit(false)}

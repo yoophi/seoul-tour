@@ -1,3 +1,4 @@
+import underground from './underground-buildings.json' with {type:'json'}
 import jamsil from './jamsil-sites.json' with {type:'json'}
 import {civicSites} from './civic-sites.js'
 import {fireSites} from './fire-sites.js'
@@ -83,10 +84,11 @@ function site(id,name,tile,x,z,ground,height,width,angle,rows,alias='',layer='ot
 }
 site('assembly','국회의사당','s',937,2589,45,65,255,-27,{s:[787],se:[649]},'국회 본관')
 
+// Stations and arcades below a main road, see scripts/underground-buildings.js.
 // Row numbers are local to the checked-in source tiles. Retain the original
 // arrays and picking offsets in atlas. Exclude these rows before metro sampling.
 export function replacements(id,buildings){
- const set=new Set()
+ const set=new Set(underground[id]?.map(i=>buildings[i]))
  if(id==='se')for(const i of danginOpen)set.add(buildings[i])
  for(const s of id==='gangnam'?gangnamLandmarks:sites)for(const i of s.rows[id]||[]){
   if(!buildings[i])throw Error('Missing landmark footprint '+id+':'+i)

@@ -48,11 +48,12 @@ test('고가도로 제원과 연속 구간에 유효한 좌표가 있고 내부�
 })
 
 test('교량조서의 총폭을 평행한 도로에 나눠 적용하고 잠실철교의 차도와 복선을 구분한다',()=>{
- assert.equal(data.length,1668)
+ assert.equal(data.length,3859)
+ assert.equal(data.filter(r=>r[7]).length,1792)
  const registered=data.filter(row=>row[5])
- assert.equal(registered.length,50)
+ assert.equal(registered.length,52)
  assert.equal(new Set(registered.map(r=>r[5])).size,28)
- assert.equal(data.filter(r=>!r[5]&&r[1]>0).length,15)
+ assert.equal(data.filter(r=>!r[5]&&!r[7]&&r[1]>0).length,40)
  assert.ok(registered.every(r=>r[1]>0&&r[6]>0))
  const tancheon=registered.filter(r=>r[5]==='110440')
  assert.equal(tancheon.length,8)
@@ -61,4 +62,13 @@ test('교량조서의 총폭을 평행한 도로에 나눠 적용하고 잠실�
  assert.equal(rail.deckWidth,9.2+4.4*2)
  assert.equal(rail.lanes,1)
  assert.equal(rail.spans,26)
+})
+
+test('다리로 올라가는 일반 도로는 층 번호가 달라도 상판 높이를 쓰고 지상 도로는 쓰지 않는다',()=>{
+ const [,,,,p]=data.find(r=>r[7]&&r[4].at(-1)[1]-r[4][0][1]>3)
+ const [a,y,b]=p[0],[c,top,d]=p[1],len=Math.hypot(c-a,d-b)
+ const at=level=>deckAt((a+c)/2,(b+d)/2,(c-a)/len,(d-b)/len,0,level)
+ assert.ok(Math.abs(at(undefined).y-(y+top)/2)<.1)
+ assert.ok(at(4).approach)
+ assert.equal(at(0),undefined)
 })

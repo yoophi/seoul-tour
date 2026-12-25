@@ -271,6 +271,16 @@ cityMat.onBeforeCompile=s=>{
     float cool=office||school?.73+.26*unit:.07+.33*unit+.43*step(.85,variation);
     lamp=mix(vec3(1.,.45,.14),vec3(.55,.78,1.),cool);
    }
+   if(lightOn>0.){
+    // Few rooms are bright and most are dim. Close up, light falls from the
+    // ceiling, some curtains are half drawn and the wall beside a pane is lit.
+    float power=shop?1.25:mix(.22,1.9,pow(fract(variation*7.31+seed*3.7),2.2));
+    float room=.55+.75*smoothstep(.25,.85,f.y);
+    float curtain=1.-.5*step(.62,fract(variation*13.7))*step(f.x,.3+.4*seed);
+    lightOn*=power*mix(1.,room*curtain,nearFade);
+    lamp=mix(lamp,vec3(1.,.9,.76),.35*smoothstep(.7,1.6,lightOn));
+    spill=max(spill,lightOn*exp(-max(0.,-rim)*9.)*.55*nearFade);
+   }
    vec3 glass=mix(vec3(.026,.067,.09),vec3(.26,.42,.51),.25*style+.45*f.y+.24*variation);
    // Darken the glazing in daylight without tinting sills, blinds or lamps.
    vec3 filterRGB=office?vec3(.39,.53,.67):shop?vec3(.48,.59,.70):

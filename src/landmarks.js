@@ -66,6 +66,22 @@ function assembly({box,oval,dome,near,fine,beam,level}){
  }
 }
 const builders={baekwoo,'samjung-hotel':samjungHotel,'meridien-seoul':meridienSeoul,'samseong-167':samseong167,'kcc-annex':kccAnnex,'seocho-gallery':seochoGallery,'lion-factory':lionFactory,'leaders-one':leadersOne,'rainbow-seocho':rainbow,'sporex-seocho':sporex,'seoun-main':seounMain,'garden-suite':gardenSuite,'science-centre':scienceCentre,'youth-library':youthLibrary,kukkiwon:kukkiwonModel,assembly,lotte,namsan,sung:gate,ddp,peace,kspo:arena,palace:gate,parc,parc2:parc,museum,dome:arena,raim,east:gate,station,islands,tanks,garden}
+// Lanterns, gates and pavilions are lit as objects. They have no rooms.
+const lanterns=new Set(['namsan','sung','east','palace','ddp','peace','islands','garden'])
+const homes=new Set(['castle','trump','xi','slab','loft','bright','angsana','housing'])
+export function facade(s){
+ if(s.royal||s.park||s.structure||lanterns.has(s.id))return
+ const h=s.hotelHeight||s.height
+ const hotel=!!s.hospital||!!s.hotelHeight||s.layer==='homes'||[s.profile,s.kind,s.tour].includes('hotel')||!s.commercial&&homes.has(s.profile)
+ const grid=s.floors>2&&(s.hospital?hospitalGrid(s):s.commercial?commercialGrid(s):['office','samsung','hotel'].includes(s.kind)?officeGrid(s):tourGrid(s))
+ if(grid)return {grid,hotel,hall:false}
+ // Small buildings keep an even glow. Their panes are finer than this grid.
+ if(!(h>=12))return
+ const hall=!hotel&&h<70&&(!s.floors||s.width>3*h&&s.floors<13)
+ // A low building with one tall wing would get rows of 20 m.
+ const base=Math.min(6,h*.12),pitch=(h-base)/s.floors
+ return {grid:[base,s.floors>2&&pitch<=6?pitch:4.6],hotel,hall}
+}
 export function makeLandmark(s,level){
  const kit=modelKit(s,level)
  if(s.park==='roses'){
@@ -94,11 +110,8 @@ export function makeLandmark(s,level){
  const group=kit.finish()
  group.position.set(s.x,s.ground,s.z)
  group.name=s.id
- if(group.userData.lamp&&s.floors>2){
-  const grid=s.hospital?hospitalGrid(s):s.commercial?commercialGrid(s):['office','samsung','hotel'].includes(s.kind)?officeGrid(s):tourGrid(s)
-  const hotel=!!s.hospital||s.profile==='hotel'||s.kind==='hotel'||s.tour==='hotel'
-  if(grid)group.userData.windowTime=towerWindows(group.userData.lamp,grid,lightSeed(s.x,s.z),hotel)
- }
+ const windows=group.userData.lamp&&facade(s)
+ if(windows)group.userData.windowTime=towerWindows(group.userData.lamp,windows.grid,lightSeed(s.x,s.z),windows.hotel,windows.hall)
  // Keep both playing surfaces legible under the night sky without a
  // per-pitch light, additional draw call or wider scene exposure change.
  if(s.id==='tour-jamsilmain'||s.id==='large-34161470')group.userData.floodlit=group.children[0].material

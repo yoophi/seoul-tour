@@ -8,6 +8,8 @@ import {prepareDistricts} from '../src/district-sites.js'
 import {prepareTourSites} from '../src/tour-sites.js'
 import {regions,gangnam} from '../src/regions.js'
 import {deckAt,origin} from '../src/elevated.js'
+import {riverSites} from '../src/han-crossings.js'
+import decks from '../src/elevated-data.json' with {type:'json'}
 import ids from './road-ids.json' with {type:'json'}
 import checked from './road-lane-checks.json' with {type:'json'}
 import changes from './road-changes.json' with {type:'json'}
@@ -16,12 +18,13 @@ import {path} from '../src/path.js'
 import structures from './road-structures.json' with {type:'json'}
 import {refreshRoads} from './road-overlay.js'
 const load=file=>JSON.parse(readFileSync(file))
-const totals={tunnels:0,passages:0,through:0,upper:0,lower:0,tiles:0,cells:0,rows:0,indexed:0,geometry:0,names:0,lanes:0,traffic:0,crossings:0,signals:0,rails:0}
-const links=new Set()
+const totals={tunnels:0,passages:0,through:0,upper:0,lower:0,tiles:0,cells:0,rows:0,indexed:0,geometry:0,names:0,lanes:0,traffic:0,crossings:0,signals:0,rails:0,floating:0}
+const links=new Set(),terrains=new Map()
 for(const q of [...regions,gangnam]){
  const {id}=q,file=(id==='c'?'map':'tiles/'+id)+'.json'
  const src=load('public/'+file),d=load('dist/'+file)
  const [x,z]=origin(q)
+ if(id!=='gangnam')terrains.set(q.x/2000+','+q.z/2000,d.terrain)
  assert.equal(ids[id].length,src.roads.length)
  for(const [,i] of checked.filter(([tile])=>tile===id))assert.ok(d.roadInfo[i]?.[0])
  const hits=new Map()
@@ -130,4 +133,27 @@ for(const q of [...regions,gangnam]){
  assert.equal(poles,d.poles.length)
  assert.equal(rails,d.rails.length)
 }
+// Decks are generated against the built terrain. Ends that hang in the air mean
+// that the terrain or the roads changed: run scripts/viaducts.py again.
+const near=new Map(),bin=(x,z)=>Math.floor(x/60)+','+Math.floor(z/60)
+for(const row of decks)for(let i=1;i<row[4].length;i++){
+ const [a,,b]=row[4][i-1],[u,,v]=row[4][i]
+ for(const key of new Set([bin(a,b),bin(u,v),bin(a,v),bin(u,b)])){
+  if(!near.has(key))near.set(key,[])
+  near.get(key).push([row,row[4][i-1],row[4][i]])
+ }
+}
+for(const row of decks)for(const [x,y,z] of [row[4][0],row[4].at(-1)]){
+ const grid=terrains.get(Math.round(x/2000)+','+Math.round(z/2000))
+ if(!grid)continue
+ const u=(x-Math.round(x/2000)*2000+1000)*.064,v=(z-Math.round(z/2000)*2000+1000)*.064
+ if(Math.abs(y-grid[Math.min(128,Math.round(v))][Math.min(128,Math.round(u))])<4||deckAt(x,z,1,0)?.river||deckAt(x,z,0,1)?.river)continue
+ const joined=near.get(bin(x,z)).some(([other,a,b])=>{
+  if(other===row)return false
+  const dx=b[0]-a[0],dz=b[2]-a[2],t=Math.max(0,Math.min(1,((x-a[0])*dx+(z-a[2])*dz)/(dx*dx+dz*dz||1)))
+  return Math.hypot(a[0]+t*dx-x,a[2]+t*dz-z)<2&&Math.abs(a[1]+t*(b[1]-a[1])-y)<4
+ })
+ if(!joined&&!riverSites.some(s=>s.lanes&&s.points.length&&Array.from({length:81},(_,i)=>s.line.at(s.line.length*i/80)).some(([a,b])=>Math.hypot(a-x,b-z)<s.deckWidth/2+20)))totals.floating++
+}
+assert.ok(totals.floating<=60,totals.floating+' deck ends hang in the air')
 console.log({...totals,links:links.size,checked:checked.length,filled:checked.filter(r=>r[2]==='missing').length})

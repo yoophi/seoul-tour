@@ -9,6 +9,7 @@ import {meters} from '../src/heights.js'
 import {replacements} from '../src/landmark-sites.js'
 import {buildingLayer,filterBuildings} from '../src/model-layers.js'
 import signs from '../scripts/store-signs.json' with {type:'json'}
+import underground from '../src/underground-buildings.json' with {type:'json'}
 
 const tile=id=>JSON.parse(readFileSync('dist/'+(id==='c'?'map':'tiles/'+id)+'.json'))
 
@@ -23,7 +24,7 @@ test('편의점·카페·외식 간판은 확인한 건물의 해당 층 바깥�
   assert.equal(Object.values(d.storeSigns).flat().length,rows.length)
   for(const [i,edge,bay,brand,floor,x,z,...bands] of rows){
    const house=d.buildings[i],p=house[0],f=house[1]||2
-   assert(!house[6]&&!d.apartments?.[i]&&!special.has(house))
+   assert(!house[6]&&!d.apartments?.[i]&&(!special.has(house)||underground[id]?.includes(i)))
    const key=[i,floor||1,edge,bay].join(':')
    assert(!used.has(key))
    used.add(key)

@@ -1,4 +1,5 @@
 import {driveDemo} from './metro-drive.js'
+import {walkPlanner} from './walk-plan.js'
 import {educationControl,loadEducation,paintEducation} from './education-layer.js'
 import {metroLayers} from './metro-layers.js'
 import {updateCompass} from './map-ui.js'
@@ -16,7 +17,7 @@ import {mapMenu} from './metro-menu.js'
 import {waterSurface} from './metro-water.js'
 import {riverMaterial,riverFrame,riverVisible,loadRiver,waves} from './han-water.js'
 import {campuses,campusGround} from './campuses.js'
-import {renderDistrict} from './building-shadows.js'
+import {renderDistrict,glowCost} from './building-shadows.js'
 import {trainRide} from './train-ride.js'
 import {subwayOverlay} from './metro-subway.js'
 import {stations,nonStation,stationLabel} from './subway.js'
@@ -46,9 +47,13 @@ if(gathering){
  document.body.classList.add('demo')
  Object.assign(layers,preset('all'),{traffic:false,education:!rts,ngii:false})
 }
-const driving=!gathering&&NGII_ASSETS.drive&&new URLSearchParams(location.search).get('drive')==='mangwon-gangnam'
+const driving=!gathering&&new URLSearchParams(location.search).get('drive')==='mangwon-gangnam'
+const driveExample=()=>['망원역','강남역'].map(name=>{
+ const {x,z}=stations.find(s=>s.name===name)
+ return [x,z]
+})
 let demoFrame
-if(driving)Object.assign(layers,preset('all'),{ngii:true,traffic:false,rivers:true})
+if(driving)Object.assign(layers,preset('all'),{ngii:false,traffic:false,rivers:true})
 const onlyRivers=!gathering&&!driving&&new URLSearchParams(location.search).get('rivers')==='only'
 let hydro
 const ngii=ngiiRoads(update,paint)
@@ -382,12 +387,13 @@ async function start(){
   applyLighting(sun,sky,environment)
   if(layers.education&&gathering)await loadEducation()
   resize();paint()
-  const demo=rts?import('./rts-demo.js'):gathering?import('./school-crowd.js'):load('ngii-roads/drive.json').then(r=>r.json())
+  const demo=rts?import('./rts-demo.js'):gathering?import('./school-crowd.js'):
+   new Promise((done,fail)=>walkPlanner(true).plan(driveExample(),{},(error,trail)=>error?fail(Error(error)):done(trail)))
   const [data,city]=await Promise.all([demo,streaming(scene,ground,height,update,renderer)])
   stream=city
   demoFrame=rts?data.rtsDemo({scene,stream,environment,layers,renderer,update,canvas,camera,view,sun,height}):
    gathering?data.schoolCrowd({transfer:demoName==='seongsan',scene,stream,environment,layers,renderer,update,canvas,camera,view,sun,height}):
-   driveDemo({points:data.points,segments:data.segments,scene,stream,environment,layers,renderer,update,textureCanvas})
+   driveDemo({points:data.points,segments:data.segments,streets:data.streets,scene,stream,environment,layers,renderer,update,textureCanvas,height})
   status.hidden=true
   update()
   return
@@ -430,21 +436,23 @@ async function start(){
  })
  environment.ngii=ngii
  mapMenu($,nav.sync)
+ $('#glowTest').onclick=()=>{
+  const [plain,glow]=glowCost(renderer,scene,camera,sun,view,layers)
+  $('#glowResult').textContent=plain.toFixed(1)+' → '+glow.toFixed(1)+' ms'
+  update()
+ }
  paint();status.hidden=true
  stream=await streaming(scene,ground,height,update,renderer)
  nav.refreshPlaces()
- const drive=NGII_ASSETS.roads&&{
-  example:['망원역','강남역'].map(name=>{
-   const {x,z}=stations.find(s=>s.name===name)
-   return [x,z]
-  }),
-  prepare:()=>prepareTour({ngii:true}),
+ const drive={
+  example:driveExample(),
+  prepare:prepareTour,
   start(trail,initial){
    if(demoFrame)return
    nav.stop()
    railSurface(null)
-   demoFrame=driveDemo({points:trail.points,segments:trail.segments,stops:trail.stops,initial,
-    scene,stream,environment,layers,renderer,update,textureCanvas,
+   demoFrame=driveDemo({points:trail.points,segments:trail.segments,stops:trail.stops,streets:trail.streets,initial,
+    scene,stream,environment,layers,renderer,update,textureCanvas,height,
     onExit:edit=>{
      demoFrame=null
      if(edit)$('#walkStart').focus({preventScroll:true})

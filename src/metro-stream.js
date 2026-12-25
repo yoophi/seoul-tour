@@ -228,7 +228,7 @@ export async function streaming(scene,ground,height,update,renderer,borough){
   custom.sync(camera,view,layers,level,environment.dark,environment.quarter,environment.nightClock)
   // A wide, rotating skyline needs detailed meshes only near the observer.
   const maxCells=view.panorama?(mobile?6:12):mobile?20:44
-  const maxPacks=view.panorama?maxCells:mobile?16:36
+  const maxPacks=view.panorama?maxCells:mobile?24:48
   const cells=candidates(index,camera,view,(layers.ground||layers.roads)&&level?2:0,motion,nearLimit*16)
   if(borough){
    cells.visible=cells.visible.filter(borough.intersects)

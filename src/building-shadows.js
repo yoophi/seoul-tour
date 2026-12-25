@@ -1,9 +1,31 @@
 import * as T from 'three'
+import {nightGlow} from './night-glow.js'
 
 // Only refresh the local depth pass when the sun, casters or focus changes.
 // Moving traffic and the overview use no extra shadow draw calls.
 const cache=new WeakMap()
+const forced=typeof location!=='undefined'&&new URLSearchParams(location.search).get('glow')==='1'
+const touch=!forced&&globalThis.matchMedia?.('(pointer:coarse)').matches
 export function renderDistrict(renderer,scene,camera,sun,view,layers){
+ drawDistrict(renderer,scene,camera,sun,view,layers)
+ // shortcut: no glow on touch devices, enable it once glowCost is measured on phones. ?glow=1 forces it.
+ const glow=layers.ground&&!touch?T.MathUtils.smoothstep(sun.userData.dark||0,.55,.9):0
+ if(glow)nightGlow(renderer,.8*glow)
+}
+// Median milliseconds of the current view without and with the glow. Reading
+// one pixel back makes each frame wait for the GPU.
+export function glowCost(renderer,...frame){
+ const gl=renderer.getContext(),pixel=new Uint8Array(4),times=[[],[]]
+ for(let i=0;i<44;i++){
+  const start=performance.now()
+  drawDistrict(renderer,...frame)
+  if(i%2)nightGlow(renderer,.8)
+  gl.readPixels(0,0,1,1,gl.RGBA,gl.UNSIGNED_BYTE,pixel)
+  if(i>3)times[i%2].push(performance.now()-start)
+ }
+ return times.map(t=>t.sort((a,b)=>a-b)[t.length>>1])
+}
+function drawDistrict(renderer,scene,camera,sun,view,layers){
  const lod=+document.body.dataset.lod
  if(!layers.ground||!(layers.homes||layers.business||layers.other)||lod<2||sun.intensity<.05){
   renderer.render(scene,camera)

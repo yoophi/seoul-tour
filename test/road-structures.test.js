@@ -7,7 +7,8 @@ import {roadCandidates,roadPrompt} from '../src/road-prompt.js'
 import {travelRoads,vehiclePose} from '../src/road-travel.js'
 import {path} from '../src/path.js'
 import {groundRoads,deckAt} from '../src/elevated.js'
-import {tunnelOverlay} from '../src/underground.js'
+import {tunnelOverlay,tunnelMouths} from '../src/underground.js'
+import mouths from '../src/tunnel-mouths.json' with {type:'json'}
 import {Group} from 'three'
 
 function load(x){
@@ -64,4 +65,44 @@ test('underground dashes are opt-in, clipped to one cell and hidden in 3D',()=>{
  for(let i=0;i<pos.count;i++)assert.ok(pos.getX(i)>=0&&pos.getX(i)<=500)
  show({roads:true,underground:true,ground:true})
  assert.equal(mesh.visible,false)
+})
+test('main road tunnels show in 3D as dashes on the ground, with a dark mouth at each end',()=>{
+ const group=new Group(),h=x=>x/10
+ const line=kind=>[[[10,10],[300,10]],12,'',true,kind,1]
+ const show=tunnelOverlay(group,{x:0,z:0,tunnels:[line('primary'),line('footway')]},h)
+ show({roads:true,ground:true})
+ const [mesh]=group.children,pos=mesh.geometry.attributes.position
+ assert.ok(mesh.visible&&mesh.material.opacity<.5&&mesh.material.depthTest)
+ for(let i=0;i<pos.count;i++)assert.ok(Math.abs(pos.getY(i)-h(pos.getX(i))-.4)<1e-4)
+ const once=new Group()
+ tunnelOverlay(once,{x:0,z:0,tunnels:[line('primary')]},h)({roads:true,ground:true})
+ assert.equal(pos.count,once.children[0].geometry.attributes.position.count)
+ show({roads:true,underground:true})
+ assert.equal(mesh.visible,false)
+
+ assert.ok(mouths.length>800)
+ const [x,z,dx,dz,width]=mouths[0]
+ assert.ok(Math.abs(Math.hypot(dx,dz)-1)<.01&&width>2)
+ // Only the cell that holds the mouth draws it.
+ const cell=(u,v)=>({x:Math.floor(x/500)*500+u,z:Math.floor(z/500)*500+v})
+ assert.ok(tunnelMouths([0,0],cell(0,0),()=>5).geometry.attributes.position.count>0)
+ assert.equal(tunnelMouths([1e6,0],cell(0,0),()=>5),undefined)
+})
+
+test('도로 아래 역과 지하상가는 지상 건물과 보행 장애물에서 빠진다',async()=>{
+ const {default:underground}=await import('../src/underground-buildings.json',{with:{type:'json'}})
+ const {replacements,sites}=await import('../src/landmark-sites.js')
+ const {readFileSync}=await import('node:fs'),{gunzipSync}=await import('node:zlib')
+ const read=f=>JSON.parse(readFileSync('dist/'+f))
+ for(const [id,rows] of Object.entries(underground)){
+  const {buildings}=read((id==='c'?'map':'tiles/'+id)+'.json'),skip=replacements(id,buildings)
+  for(const i of rows){
+   assert.ok(skip.has(buildings[i]),id+':'+i)
+   assert.ok(!sites.some(s=>s.rows?.[id]?.includes(i)),id+':'+i)
+  }
+ }
+ // Hoehyeon arcade. Ttukseom station is on a viaduct and stays.
+ assert.ok(underground.x3z0.includes(1013))
+ assert.ok(!underground.x6z0?.includes(1823))
+ assert.deepEqual(JSON.parse(gunzipSync(readFileSync('dist/metro-data/x3z0-walk.bin')))[1013],[])
 })

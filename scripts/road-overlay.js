@@ -37,6 +37,7 @@ export function refreshRoads(q,d){
    for(let k=0;k<n;k++){
     const t=(k+.5)/n
     const hit=deckAt(x+u+t*dx,z+v+t*dz,dx/len,dz/len)
+    if(hit?.approach)break
     if(hit&&!hit.river){d.roadLevels[i]=0;break}
    }
   }

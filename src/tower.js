@@ -1,4 +1,5 @@
 import * as T from 'three'
+import {towerWindows} from './night-lights.js'
 export const towerSource='https://www.nseoultower.co.kr/media/news/view.asp?idx=42'
 export const lotteSource='https://www.lotte.co.kr/upload/report/enc/lottecon_SR_kor_full_2020.pdf#page=21'
 
@@ -13,8 +14,9 @@ export function sixtyThree(detail,h){
  function add(points,bottom,top,material){
   const shape=new T.Shape(points.map(([a,b])=>new T.Vector2(a-x,z-b)))
   const geo=new T.ExtrudeGeometry(shape,{depth:top-bottom,bevelEnabled:false}).rotateX(-Math.PI/2)
-  const mesh=new T.Mesh(geo,material)
-  mesh.position.y=bottom;mesh.castShadow=mesh.receiveShadow=true;obj.add(mesh)
+  // Bake the height in, so the window rows count from the ground.
+  const mesh=new T.Mesh(geo.translate(0,bottom,0),material)
+  mesh.castShadow=mesh.receiveShadow=true;obj.add(mesh)
  }
  add(parts63[385228664],-4,20,new T.MeshLambertMaterial({color:0xb9a485}))
  for(let floor=0;floor<60;floor++){
@@ -22,6 +24,7 @@ export function sixtyThree(detail,h){
   add(parts63[64989671],floor?249.58*floor/60:-4,y-.44,glass)
   add(parts63[64989671],y-.44,y,trim)
  }
+ obj.userData={lamp:glass,windowTime:towerWindows(glass,[20,249.58/60],.4,false)}
  detail.add(obj)
  return obj
 }

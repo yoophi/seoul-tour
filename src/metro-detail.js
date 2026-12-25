@@ -9,7 +9,7 @@ import {olympicGround} from './olympic-ground.js'
 import {bankRoads} from './walk-structures.js'
 import {walkScenery} from './walk-scenery.js'
 import {railMaterial} from './rail-surface.js'
-import {elevatedModel,groundRoads} from './elevated.js'
+import {elevatedModel,groundRoads,origin} from './elevated.js'
 import {exitModel} from './station-exits.js'
 import {villageGround} from './namsangol.js'
 import {outsideTowerBase} from './landmark-sites.js'
@@ -20,8 +20,10 @@ import {roofMask,contact} from './building-shadows.js'
 import {motion} from './metro-motion.js'
 import {actorModel} from './actors.js'
 import {sixtyThree} from './tower.js'
+import {lightLandmark} from './landmarks.js'
+import {landmarkLight} from './night-lights.js'
 import {stadium} from './stadium.js'
-import {tunnelOverlay} from './underground.js'
+import {tunnelOverlay,tunnelMouths} from './underground.js'
 import {paintNgii} from './ngii-roads.js'
 import {roadPaint} from './metro-markings.js'
 import * as T from 'three'
@@ -156,7 +158,7 @@ function paint(q,d,ctx,l,grid,middle=false,walking,campus,roadOverride,ngii){
  if(ngii)paintNgii(ctx,ngii)
  else if(l.roads){
   // Draw footways first. A minor approach must not overpaint the main road.
-  const rank=([,w,,,k])=>({motorway:6,trunk:5,primary:5,secondary:4,tertiary:3,residential:2,service:1}[k]??(w>=6?3:w>3?1:0))
+  const rank=([,w,,,k])=>({motorway:6,trunk:5,primary:5,secondary:4,tertiary:3,residential:2,service:1}[k?.replace('_link','')]??(w>=6?3:w>3?1:0))
   const roads=[...(l.ground?(roadOverride||groundRoads(q,d.roads)):d.roads),...d.passages||[]].sort((a,b)=>(a[8]||0)-(b[8]||0)||rank(a)-rank(b)||a[1]-b[1])
   for(const [p,w,,,kind] of roads)stroke(p,w+(w>=6&&kind!=='trunk'?4:1),w>=6?'#ded2c1':'#b7ad9d')
   for(const row of roads){
@@ -202,9 +204,14 @@ function buildings(root,d,material){
 }
 function landmark(root,d,h){
  const special=new T.Group();root.add(special)
- if(d.golden)sixtyThree(special,h)
+ if(d.golden)special.userData.tower=sixtyThree(special,h)
  if(d.arena)stadium(T,special,h,d.arena)
  return special
+}
+function lightTower({userData:{tower}},{nightClock}){
+ if(!tower)return
+ tower.userData.windowTime.value=nightClock[0]
+ lightLandmark(tower,landmarkLight(nightClock,.4,.5))
 }
 const seasonTint=[0xffffff,0xdaf3d0,0xffe1b6,0xe7f1ff]
 export function middle(tile,data){
@@ -217,18 +224,23 @@ export function middle(tile,data){
   const ids=d.houses.map(row=>row[0])
   const filter=buildings(group,d,mat({vertexColors:true,side:T.DoubleSide}))
   const special=landmark(group,d,h)
-  const tunnels=tunnelOverlay(group,d)
+  const tunnels=tunnelOverlay(group,d,h)
+  const mouths=tunnelMouths(origin(tile.q),d,h)
+  if(mouths)group.add(mouths)
   const raised=elevatedModel(tile.q,d,true)
   if(raised)group.add(raised)
   const heritage=protectedStand(group,tile.q,h,d,false)
   const trees=instance(group,new T.IcosahedronGeometry(1),mat(),d.trees.length)
   for(const [x,z,r] of d.trees)if(heritage.free(x,z))put(trees,x,h(x,z)+r*.55,z,r,r*.52,r,0xffffff)
   let last
-  function apply(l,view,grid,level,{quarter,campus}){
+  function apply(l,view,grid,level,environment){
+  const {quarter,campus}=environment
+  lightTower(special,environment)
    tintRows(filter.mesh,filter,ids,tile.q.id,l.theme)
    special.visible=d.lotte||d.golden?l.business:l.other
    tunnels?.(l)
    if(raised)raised.visible=l.ground&&l.roads
+   if(mouths)mouths.visible=l.ground&&l.roads
    heritage.update(quarter,l.trees)
    trees.visible=l.trees
    trees.material.color.set([0x85b754,0x508748,0xc88e44,0x6c8972][quarter])
@@ -272,7 +284,9 @@ export function detail(q,d){
  for(const [x,z,name,cap] of d.street)if(heritage.free(x,z))forest.tree(x,z,sizes[name]||.93,name,cap)
  const exits=exitModel(q,h,d)
  if(exits)root.add(exits)
- const tunnels=tunnelOverlay(root,d)
+ const tunnels=tunnelOverlay(root,d,h)
+ const mouths=tunnelMouths(origin(q),d,h)
+ if(mouths)root.add(mouths)
  const raised=elevatedModel(q,d)
  if(raised)root.add(raised)
  const fixtures=streetFurniture(d,h)
@@ -286,6 +300,7 @@ export function detail(q,d){
  let last=''
  function apply(l,view,grid,level,environment){
   const {quarter,dark,campus}=environment
+  lightTower(special,environment)
   tintRows(filter.mesh,filter,d.buildingRows,q.id,l.theme)
   night.value=dark;night.clock.value.fromArray(environment.nightClock);snow.value=quarter===3?.84:0
   const scale=view.span/modelWidth(innerWidth)
@@ -295,6 +310,7 @@ export function detail(q,d){
   const close=level>=2&&view.span<Math.min(520,innerWidth*.44)&&Math.hypot(view.x-q.x-d.x-250,view.z-q.z-d.z-250)<850
   tunnels?.(l)
   if(raised)raised.visible=l.ground&&l.roads
+  if(mouths)mouths.visible=l.ground&&l.roads
   if(exits)exits.visible=l.ground&&l.roads&&level>=2
   if(fixtures)fixtures.visible=l.ground&&l.roads&&level>=2&&view.span<750
   const creek=view.course?.id==='cheonggye'

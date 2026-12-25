@@ -1,18 +1,19 @@
 import {tourControls,playLabel} from './tour-controls.js'
 import * as T from 'three'
-import {advanceDrive,drivingLine} from './drive-route.js'
+import {advanceDrive,drivingLine,driveProfile} from './drive-route.js'
 import {birdPosition,chaseOffset,driveCameraControls} from './drive-camera.js'
 import {driveCar,dispose} from './metro-detail.js'
 import {metres} from './walk-courses.js'
 import {floorHeight} from './walk-camera.js'
-import {at,left,north,width,depth} from './metro-grid.js'
+import {left,north,width,depth} from './metro-grid.js'
 
 // Keep ordinary tree instances out of the driving corridor for this view only.
 function roadClearance(points,segments){
  const bins=new Map(),tests=new Map()
  const key=(x,z)=>Math.floor(x/32)*10000+Math.floor(z/32)
  let n=0
- for(const {end,width} of segments){
+ for(const {end,width,tunnel} of segments){
+  if(tunnel)n=end
   const radius=Math.min(32,width/2)
   for(;n<end;n++){
    const [x,z]=points[n],[u,v]=points[n+1]
@@ -37,15 +38,17 @@ function roadClearance(points,segments){
 }
 
 // All lenses and the route overlay share one heading and position.
-export function driveDemo({points,segments,stops,initial,onExit,scene,stream,environment,layers,renderer,update,textureCanvas}){
+export function driveDemo({points,segments,stops,streets,initial,onExit,scene,stream,environment,layers,renderer,update,textureCanvas,height}){
  const events=new AbortController(),{signal}=events
  const background=scene.background,previousFog=scene.fog
- const line=drivingLine(points),lens=new T.PerspectiveCamera(68,1,.08,435)
+ const line=drivingLine(points,segments),profile=driveProfile(points,segments),lens=new T.PerspectiveCamera(68,1,.08,435)
  const area=new T.OrthographicCamera(-380,380,380,-380,1,3000)
  const car=driveCar()
  scene.add(car)
  const clearance=roadClearance(points,segments)
  const sky=new T.Color(0xdce9eb),fog=new T.Fog(0xdce9eb,145,415)
+ // shortcut: a tunnel is only darkness, model its walls if driving through one matters.
+ const dark=new T.Color(0x10171b),gloom=new T.Fog(0x10171b,6,90)
  scene.background=sky
  const hud=document.createElement('section')
  hud.id='driveHud'
@@ -80,6 +83,11 @@ export function driveDemo({points,segments,stops,initial,onExit,scene,stream,env
  const play=$('#drivePlay'),rate=$('#driveRate'),seek=$('.driveDock input'),wait=$('#driveWait')
  const path=new Path2D()
  for(const [x,z] of points)path.lineTo(x,z)
+ const streetLines=new Path2D()
+ for(const [first,...rest] of streets){
+  streetLines.moveTo(first[0],first[1])
+  for(const [x,z] of rest)streetLines.lineTo(x,z)
+ }
  let distance=0,last,ready=false,playing=true,speed=32
  const controls=tourControls(hud,finish,'drive',update,signal)
  const camera=driveCameraControls(hud,update,signal,initial,controls)
@@ -113,22 +121,6 @@ export function driveDemo({points,segments,stops,initial,onExit,scene,stream,env
   if(e.repeat)return
   if(e.code==='Space'&&!e.target.closest('button,a')){e.preventDefault();toggle()}
  },{signal,capture:true})
- const streets=new WeakMap()
- let nearby=[]
- function roadCell({x,z}){
-  const q=at(x,z)
-  const cell=environment.ngii.cell(q,{x:Math.floor((x-q.x)/500)*500,z:Math.floor((z-q.z)/500)*500})
-  if(cell&&!streets.has(cell)){
-   const lines=new Path2D()
-   for(const [points,w] of cell.roads){
-    if(w<12)continue
-    lines.moveTo(...points[0])
-    for(let i=1;i<points.length;i++)lines.lineTo(...points[i])
-   }
-   streets.set(cell,lines)
-  }
-  return cell
- }
  function drawMap({x,z,rotation},scale,overhead){
   const w=canvas.clientWidth,h=canvas.clientHeight,res=Math.min(2,devicePixelRatio)
   if(canvas.width!==Math.round(w*res)||canvas.height!==Math.round(h*res)){
@@ -142,10 +134,7 @@ export function driveDemo({points,segments,stops,initial,onExit,scene,stream,env
    ctx.drawImage(textureCanvas,left,north,width,depth)
    ctx.fillStyle='#fffbec55';ctx.fillRect(x-900,z-900,1800,1800)
    ctx.lineWidth=2/scale;ctx.strokeStyle='#40536a9c'
-   for(const [q,cell] of nearby){
-    ctx.save();ctx.translate(q.x,q.z)
-    ctx.stroke(streets.get(cell));ctx.restore()
-   }
+   ctx.stroke(streetLines)
   }
   ctx.lineJoin=ctx.lineCap='round'
   ctx.strokeStyle='#fff';ctx.lineWidth=7/scale;ctx.stroke(path)
@@ -188,27 +177,24 @@ export function driveDemo({points,segments,stops,initial,onExit,scene,stream,env
   area.updateProjectionMatrix();area.updateMatrixWorld()
   const view={x,z,span:overhead?2*rx:120,walking:true,clearance}
   const state=stream.sync(area,view,layers,false,environment,false)
-  const floors=stream.floors(),y=floorHeight(floors,x,z)
-  const cell=roadCell(p)
-  roadCell(line.sample(distance+500))
-  nearby=[]
-  if(!overhead){
-   for(let i=-2;i<=2;i++)for(let j=-2;j<=2;j++){
-    const tile={x:x+500*i,z:z+500*j},part=roadCell(tile)
-    if(part)nearby.push([at(tile.x,tile.z),part])
-   }
-  }
-  const eye=bird&&birdPosition(p,tilt,(u,v)=>floorHeight(floors,u,v))
-  ready=y!==undefined&&!!cell&&(!bird||!!eye)
+  const floors=stream.floors(),tunnel=profile.tunnel(distance)
+  // The mouths of a long tunnel can lie outside the loaded tiles.
+  const ground=(u,v)=>floorHeight(floors,u,v)??(tunnel?height(u,v):undefined)
+  const heightAt=d=>profile.at(d,ground),y=heightAt(distance)
+  const eye=bird&&y!==undefined&&birdPosition(p,tilt,(u,v)=>{
+   const floor=ground(u,v)
+   return floor===undefined?floor:Math.max(floor,y)
+  })
+  ready=y!==undefined&&(!bird||!!eye)
   wait.hidden=ready
   if(!ready){
-   if(state.missing||document.body.dataset.ngii==='error')wait.textContent='도로 자료가 없습니다. 새로고침해 주세요.'
+   if(state.missing)wait.textContent='도로 자료가 없습니다. 새로고침해 주세요.'
    return
   }
   car.visible=chase
   if(chase){
-   const front=floorHeight(floors,x+dx*2,z+dz*2)??y
-   const rear=floorHeight(floors,x-dx*2,z-dz*2)??y
+   const front=heightAt(distance+2)??y
+   const rear=heightAt(distance-2)??y
    car.position.set(x,y,z)
    car.rotation.set(0,-heading,Math.atan2(front-rear,4),'YXZ')
    if(bird)lens.position.copy(eye)
@@ -218,7 +204,7 @@ export function driveDemo({points,segments,stops,initial,onExit,scene,stream,env
    }
    lens.lookAt(x,y+1,z)
   }else if(!overhead){
-   const forward=floorHeight(floors,x+dx*20,z+dz*20)??y
+   const forward=heightAt(distance+20)??y
    lens.position.set(x,y+1.3,z)
    lens.lookAt(x+dx*20,forward+1.3,z+dz*20)
   }
@@ -227,7 +213,8 @@ export function driveDemo({points,segments,stops,initial,onExit,scene,stream,env
   const framing=bird?Math.max(.6,Math.min(1,aspect)):1
   lens.zoom=mode==='chase'?1:zoom*framing
   lens.aspect=aspect;lens.updateProjectionMatrix()
-  scene.fog=overhead?null:fog
+  scene.fog=overhead?null:tunnel?gloom:fog
+  scene.background=tunnel&&!overhead?dark:sky
   renderer.render(scene,overhead?area:lens)
   if(overhead||!hud.classList.contains('tourClean'))drawMap(p,overhead?scale:canvas.clientWidth/1100,overhead)
   const done=distance>=line.length

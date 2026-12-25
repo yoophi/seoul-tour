@@ -22,7 +22,8 @@ function index(a,b,width,river=false){
   }
  return row
 }
-for(const [name,reported,lanes,layer,p,,span] of ways){
+// An approach is an ordinary road that climbs to a bridge.
+for(const [name,reported,lanes,layer,p,,span,approach] of ways){
  const width=reported||lanes*3.25+1.4
  let spacing=span?span/2:0,prev
  for(let i=1;i<p.length;i++){
@@ -41,7 +42,7 @@ for(const [name,reported,lanes,layer,p,,span] of ways){
    row.start=prev.end=[(nx+u)/d,(nz+v)/d]
   }
   prev=row
-  Object.assign(row,{name,lanes,layer,pier,pierT})
+  Object.assign(row,{name,lanes,layer,pier,pierT,approach:!!approach})
  }
 }
 const named=new Set()
@@ -70,14 +71,14 @@ export function deckAt(x,z,c,s,margin=0,level){
  if(!list)return
  let nearest,score=Infinity
  for(const r of list){
-  if(level>0&&!r.river&&level!==r.layer)continue
+  if(level>0&&!r.river&&!r.approach&&level!==r.layer)continue
   const {dx,dz,len,width}=r,dot=(dx*c+dz*s)/len
   if(Math.abs(dot)<.92)continue
   const u=x-r.x,v=z-r.z,t=Math.max(0,Math.min(1,(dx*u+dz*v)/(len*len)))
   const d=(u-t*dx)**2+(v-t*dz)**2
   if(d>(width/2+(r.river?margin:0))**2||d>=score)continue
   score=d
-  nearest={y:r.y+r.dy*t,grade:r.dy*dot/len,river:r.river}
+  nearest={y:r.y+r.dy*t,grade:r.dy*dot/len,river:r.river,approach:r.approach}
  }
  return nearest
 }
