@@ -14,6 +14,7 @@ import {yeouidoPlaces} from './yeouido-sites.js'
 import {campuses,campusCategory,campusMatches,campusPose,duplicateCampus} from './campus-search.js'
 import {courseCategory,courseMatches,coursePose} from './course-search.js'
 import {courseRow} from './walk-catalog.js'
+import {historyCategory,historyMatches,historyLink} from './history-search.js'
 import {resultNavigation} from './result-nav.js'
 import {parkPose} from './park-sites.js'
 import {tourPose} from './tour-sites.js'
@@ -167,6 +168,7 @@ export function navigation(view,{update,gpsOverlay,pick,inspectFeature,height,gr
   selected=null;$('#selection').hidden=true
   const goal=q.course?coursePose(q.course,innerWidth,innerHeight,height):
    {x:q.x,y:height(q.x,q.z),z:q.z,span:Math.max(2350,2250*innerWidth/innerHeight)}
+  if(q.historyUrl)Object.assign(goal,{a:0,e:1.15,span:Math.max(960,740*innerWidth/innerHeight)})
   if(q.poi||q.kind){
    const rise=({'롯데월드타워':230,'남산서울타워':105,'63빌딩':105})[q.name]||12
    Object.assign(goal,{y:goal.y+rise,e:.68,span:Math.max(520,(rise*2+245)*innerWidth/innerHeight)})
@@ -382,8 +384,10 @@ export function navigation(view,{update,gpsOverlay,pick,inspectFeature,height,gr
   $('#findHalls').setAttribute('aria-pressed',String(hallsOnly))
   const parksOnly=['공원·광장','공원시설','공원광장'].includes(term)
   $('#findParks').setAttribute('aria-pressed',String(parksOnly))
+  const historyOnly=historyCategory(term)
+  $('#findHistory').setAttribute('aria-pressed',String(historyOnly))
   const tourOnly=['건축투어100','건축투어','서울가상투어','투어100'].includes(term)
-  $('#findPlaces h2').textContent=coursesOnly?'서울 추천 산책':campusOnly?'서울 소재 대학교':bikesOnly?'서울 주요 자전거길':diningOnly?'한강 선상 식당·카페 '+dining.length+'곳':hallsOnly?'서울 구청 25곳':parksOnly?'공원과 광장 시설':tourOnly?'서울 건축 투어':yeouidoOnly?'여의도 고층 건물':byDistrict?'구별 명소':grid?'서울 25개 자치구':'서울 장소 검색'
+  $('#findPlaces h2').textContent=historyOnly?'1986년 서울 모형':coursesOnly?'서울 추천 산책':campusOnly?'서울 소재 대학교':bikesOnly?'서울 주요 자전거길':diningOnly?'한강 선상 식당·카페 '+dining.length+'곳':hallsOnly?'서울 구청 25곳':parksOnly?'공원과 광장 시설':tourOnly?'서울 건축 투어':yeouidoOnly?'여의도 고층 건물':byDistrict?'구별 명소':grid?'서울 25개 자치구':'서울 장소 검색'
   $('#findTour').setAttribute('aria-pressed',String(tourOnly))
   list.classList.toggle('tourList',hospitalOnly||!!civic||fireOnly||commercialOnly||tourOnly||yeouidoOnly||parksOnly||hallsOnly||diningOnly)
   list.classList.toggle('districts',byDistrict)
@@ -452,6 +456,7 @@ export function navigation(view,{update,gpsOverlay,pick,inspectFeature,height,gr
   else if(sitesOnly)items=places().filter(q=>q.site&&!q.site.civic&&!q.site.commercial&&!q.site.large)
   else if(treesOnly)items=treePlaces
   else if(guOnly)items=districts
+  else if(historyOnly)items=historyMatches(query)
   else if(term){
    const walks=courseMatches(query)
    const named=walks.filter(q=>q.name.replace(/\s/g,'').includes(term))
@@ -481,6 +486,8 @@ export function navigation(view,{update,gpsOverlay,pick,inspectFeature,height,gr
     if(office>0)items.unshift(...items.splice(office,1))
    }
    if(/출구|출입구|번/.test(term))items=items.concat(exitPlaces)
+   // Preserve modern results first for unqualified place names.
+   items.push(...historyMatches(query))
   }
   const matches=[]
   function append(q,index){
@@ -488,6 +495,15 @@ export function navigation(view,{update,gpsOverlay,pick,inspectFeature,height,gr
    b.onclick=()=>{
     if(q.rings&&q.code){dialog.close();focus(q);return}
     results.start(matches,index,reveal)
+   }
+   if(q.historyUrl){
+    const row=document.createElement('div'),note=document.createElement('small')
+    row.className='historyResult'
+    note.textContent=q.detail+' · 현재 지도에서 위치 보기'
+    b.append('1986년 · '+q.name,note)
+    row.append(b,historyLink(q,'모형 보기'))
+    list.append(row)
+    return
    }
    list.append(b)
    if(q.course)return
@@ -543,6 +559,7 @@ export function navigation(view,{update,gpsOverlay,pick,inspectFeature,height,gr
    else b.textContent=q.poi?q.name+' · '+q.region:q.name
   }
   for(const q of items){
+   if(q.historyUrl){matches.push(q);continue}
    const searchText=(q.name+(q.id||'')+(q.alias||'')+(q.lines?q.region:'')).replace(/\s/g,'').toLowerCase()
    if(!guOnly&&q.grade==null&&!bikesOnly&&!q.course&&!q.campus&&!yeouidoOnly&&!tourOnly&&!treesOnly&&!byDistrict&&!sitesOnly&&!parksOnly&&!hallsOnly&&!diningOnly&&!palaces&&!searchText.includes(term))continue
    matches.push(q)
@@ -561,7 +578,7 @@ export function navigation(view,{update,gpsOverlay,pick,inspectFeature,height,gr
     const more=document.createElement('button')
     more.className='showMore'
     more.textContent='더 보기 · '+end+' / '+matches.length
-    more.onclick=()=>{page(end);list.children[end].focus()}
+    more.onclick=()=>{page(end);list.querySelectorAll('button')[end].focus()}
     list.append(more)
    }
   }
@@ -584,7 +601,7 @@ export function navigation(view,{update,gpsOverlay,pick,inspectFeature,height,gr
   category=$(id).getAttribute('aria-pressed')==='true'?'':filter;fireFilter='all'
   field.value='';search();field.focus()
  }
- for(const [id,term] of [['#findDistricts','구별 명소'],['#findTour','건축 투어 100'],['#findSites','랜드마크'],['#findPalaces','고궁'],['#findHalls','구청'],['#findDining','선상 식당·카페'],['#findParks','공원·광장'],['#findBikes','자전거길'],['#findTrees','보호수']])$(id).onclick=()=>{
+ for(const [id,term] of [['#findDistricts','구별 명소'],['#findTour','건축 투어 100'],['#findSites','랜드마크'],['#findPalaces','고궁'],['#findHalls','구청'],['#findDining','선상 식당·카페'],['#findParks','공원·광장'],['#findBikes','자전거길'],['#findTrees','보호수'],['#findHistory','1986년 모형']])$(id).onclick=()=>{
   category=''
   field.value=$(id).getAttribute('aria-pressed')==='true'?'':term
   search()

@@ -1,3 +1,5 @@
+import {historyLink} from './history-search.js'
+
 // A random jump chooses uniformly among all the *other* visible results.
 export function resultIndex(index,count,action,random=Math.random){
  if(count<2)return index
@@ -12,8 +14,10 @@ export function resultNavigation($,visit,update){
  function go(i){
   index=i
   const q=items[i]
-  $('#resultName').textContent=q.title||q.name
-  const area=q.gu||q.site?.district
+  const name=$('#resultName')
+  if(q.historyUrl)name.replaceChildren(historyLink(q,q.name+' · 1986년 모형'))
+  else name.textContent=q.title||q.name
+  const area=q.historyUrl?'현재 지도':q.gu||q.site?.district
   $('#resultCount').textContent=(area?area+' · ':'')+(i+1)+' / '+items.length
   visit(q)
  }
@@ -38,7 +42,8 @@ export function resultNavigation($,visit,update){
  }
  function resume(){
   reveal?.(index)
-  const button=list.children[index]
+  const row=list.children[index]
+  const button=items[index].historyUrl?row.querySelector('button'):row
   clear()
   dialog.showModal()
   list.querySelector('[aria-current]')?.removeAttribute('aria-current')
