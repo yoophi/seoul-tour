@@ -129,6 +129,11 @@ export async function tile(region){
     '대장 '+s.floors+'층 · '+(s.source==='estimate'?'추정 높이 ':'')+s.height+' m · 외관 추정'
    pin[6]='https://github.com/yoophi/seoul-tour/blob/main/docs/LOCAL-BUILDINGS.md'
   }
+  if(s.signature){
+   pin[4]=s.address
+   pin[5]=s.feature+' · 외관 재구성'
+   pin[6]='https://github.com/yoophi/seoul-tour/blob/main/docs/SIGNATURE-BUILDINGS.md#'+s.id
+  }
   if(s.yeoksam){
    pin[4]=s.address
    pin[5]=s.feature+' · 건축물대장 · 외관 재구성'

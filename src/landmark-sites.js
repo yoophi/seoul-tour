@@ -1,4 +1,5 @@
 import jamsil from './jamsil-sites.json' with {type:'json'}
+import {signatureSites} from './signature-sites.js'
 import {civicSites} from './civic-sites.js'
 import {fireSites} from './fire-sites.js'
 import {danginOpen,danginSites} from './dangin-sites.js'
@@ -101,7 +102,7 @@ site('ddp','동대문디자인플라자','x5z-1',9380,-1318,33,36,310,0,{'x5z-1'
 site('peace','세계평화의문','x9z2',18718,4100,19,24,95,42,{},'올림픽공원 평화의광장')
 site('kspo','올림픽체조경기장','x10z2',19790,3992,31,33,160,0,{x10z2:[1278]},'KSPO DOME 올림픽공원')
 site('palace','광화문','x3z-1',6480,-2298,38,24,49,1,{'x3z-1':[5276]},'경복궁 정문')
-sites.push(...precincts)
+sites.push(...precincts,...signatureSites)
 site('parc','파크원 타워1','x1z2',2093,3171,21,317.7,92,-38,{x1z2:[2467]},'여의도 Parc1','business')
 site('parc2','파크원 타워2','x1z2',2152,3124,33,245.7,92,-38,{x1z2:[1415]},'여의도 Parc1','business')
 site('museum','국립중앙박물관','x3z2',6788,3474,34,34,450,-2,{x3z2:[910,911]},'용산 박물관')
