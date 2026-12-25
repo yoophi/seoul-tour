@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="ko"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src data:; worker-src blob:">
+<title>한강의 기록 · 서울 투어 1986</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f4f3ed;color:#173c38;font:15px/1.55 -apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Noto Sans KR",sans-serif;letter-spacing:-.035em}
+button,a{font:inherit;color:inherit}button{cursor:pointer;background:none;border:none;padding:0;font-weight:600}button:focus-visible,a:focus-visible,canvas:focus-visible{outline:3px solid #d77848;outline-offset:2px}button:hover{color:#b94a20}
+header,nav,.controls,.row,.tools,.switches,.brand{display:flex;align-items:center}header{height:74px;padding:0 3.5vw;justify-content:space-between;background:#fdfcf7;border-bottom:1px solid #173c3824;position:relative;z-index:3}
+.brand{gap:12px;font-weight:800;font-size:18px;line-height:1.2}small,.tag{display:block;font:600 11px/1.4 ui-monospace,monospace;letter-spacing:.12em;color:#567872}.brand small{font-size:10px;margin-top:4px}
+nav,.switches{padding:4px;background:#e8ebe4;border-radius:10px;gap:4px}nav button,.switches button{border-radius:7px;font-size:14px;padding:7px 16px;color:#4e665f}
+button[aria-pressed=true]{background:#194942;color:white}header .row{gap:8px;padding:9px 14px;border:1px solid #b6c8bf;border-radius:9px;font-size:14px}
+main{height:calc(100dvh - 74px);position:relative;overflow:hidden;isolation:isolate;background:radial-gradient(ellipse at 52% 42%,#fcfaf1 10%,#f0f0e8 80%)}
+canvas,#labels,.mesh{position:absolute;inset:0;width:100%;height:100%}canvas{touch-action:none;cursor:grab}canvas:active{cursor:grabbing}.mesh{background-image:radial-gradient(#4363512a .85px,transparent 1px);background-size:20px 20px;mask-image:linear-gradient(transparent 1%,black 28%,black 80%,transparent)}
+#labels,.caption,.north,.legend{pointer-events:none;user-select:none}
+.caption{position:absolute;top:5%;left:4%;max-width:57%}.tag{color:#9e4726;font-size:12px}h1,h2,p{margin:0}h1{font-size:clamp(30px,3.1vw,55px);letter-spacing:-.065em;line-height:1.3;margin:8px 0}
+.caption p{color:#4c655f;font-size:15px}.caption strong{font-weight:700;color:#173c38}
+.north{position:absolute;right:4%;top:6%;width:60px;height:60px;border:1px solid #19494254;border-radius:50%;text-align:center;font:600 12px/16px ui-monospace,monospace}.north svg{display:block;margin:auto}
+.controls{position:absolute;left:4%;bottom:6%;gap:12px}.switches,.tools{border:1px solid #cdd6cc;background:#fffef9;border-radius:12px;padding:5px;box-shadow:0 4px 16px #22463e0a}
+.tools{position:absolute;right:4%;bottom:6%;gap:2px}.tools button{width:40px;height:38px;border-radius:7px;font-size:19px;display:grid;place-items:center}
+.tools button:hover,.switches button[aria-pressed=false]:hover{background:#edeee8}.tools button+button{border-left:1px solid #d9e0d7}
+.note{position:absolute;right:4%;bottom:17%;text-align:right;max-width:min(465px,49%);background:#faf9f2e8;border-radius:8px;padding:10px 13px;font-size:13px;color:#425853;pointer-events:none}
+.note b{color:#954422}.legend{display:flex;gap:16px;position:absolute;bottom:calc(6% + 62px);left:4%;font-size:13px;align-items:center;color:#35534d}
+.legend span{display:flex;align-items:center;gap:6px}.legend i{height:9px;width:9px;display:inline-block;border-radius:50%;background:#1c6459}.legend span+span i{background:#b85d32}
+.label{position:absolute;transform:translate(-50%,calc(-100% - var(--stem)));color:white;font-weight:650;font-size:13px;padding:5px 10px;line-height:1.4;white-space:nowrap;border-radius:6px;background:#174f49;box-shadow:0 2px 6px #263b3024}
+.label:after,.label:before{content:'';position:absolute;background:inherit;top:100%;left:50%;height:var(--stem);width:1px}
+.label:before{top:calc(100% + var(--stem) - 3px);height:6px;width:6px;border-radius:50%;transform:translate(-50%,-50%);border:2px solid white}
+.label.estimate{background:#a44924}.label.old{background:#824660}.help{position:absolute;bottom:1.5%;left:0;right:0;text-align:center;font-size:12px;color:#57736b;pointer-events:none}
+dialog{border:none;background:#fffdf7;color:#193d38;border-radius:18px;padding:28px;width:min(570px,93vw);max-height:85dvh;box-shadow:0 22px 80px #133b3744}dialog::backdrop{background:#122e2c65}dialog .row{justify-content:space-between}dialog h2{font-size:24px}dialog h3{font-size:17px;margin:22px 0 6px}dialog p{font-size:14px;color:#415b55;margin:8px 0;word-break:keep-all}dialog a{text-underline-offset:3px;font-weight:650}dialog button{font-size:23px;padding:2px 9px}
+[hidden]{display:none!important}#failure{padding:15vh 10%;text-align:center;position:absolute;inset:0;background:#fbfbf7;z-index:3}
+@media(max-width:760px){
+ header{height:108px;padding:0 18px 48px}.brand{font-size:16px}.brand small{font-size:9px}nav{position:absolute;bottom:8px;left:16px;right:16px;padding:3px}nav button{flex:1;padding:6px 4px;font-size:13px}header .row{font-size:12px;padding:7px 10px}
+ main{height:calc(100dvh - 108px)}.caption{top:4%;left:5%;max-width:76%}.caption p{font-size:13px}.tag{font-size:10px}h1{font-size:28px;margin:5px 0}.north{right:5%;top:5%;transform-origin:center;scale:.77}
+ .controls,.tools{bottom:6%;padding:0}.switches,.tools{padding:3px;border-radius:9px;gap:0}.switches button{font-size:12px;padding:7px 9px}.tools button{width:31px;height:33px}
+ .note{bottom:calc(6% + 47px);left:5%;right:5%;max-width:none;text-align:left;font-size:12px;padding:5px 0;background:none}
+ .legend{bottom:calc(6% + 101px);left:5%;font-size:12px}.help{font-size:11px}.label{font-size:11px;padding:4px 6px}
+}
+@media(max-height:620px){header{height:54px;padding:0 3%}nav{position:static;width:auto}nav button{white-space:nowrap}main{height:calc(100dvh - 54px)}.brand small,.help,.legend,.caption p{display:none}.caption{top:3%}.note{font-size:11px;right:3%;left:auto;max-width:45%;bottom:20%;background:#fffdf6de}.tools,.controls{bottom:3%}h1{font-size:23px}.north{display:none}}
+.caption{background:#f6f5eef2;box-shadow:0 0 10px 7px #f6f5eef2;border-radius:8px}
+.legend{background:#f6f5eed9;border-radius:6px;padding:3px 7px}
+.note{word-break:keep-all}.help{margin:auto;width:fit-content;background:#f6f5eee8;padding:1px 8px;border-radius:5px}
+@media(max-width:760px){.note{background:#f6f5eee8;padding:4px}.caption{max-width:73%}.help{font-size:0}.help:after{content:"한 손가락으로 회전　·　두 손가락으로 확대 및 이동";font-size:11px}}
+</style></head><body>
+<header>
+<div class="brand"><svg width="38" height="38" viewBox="0 0 40 40" aria-hidden="true"><rect width="40" height="40" rx="10" fill="#194942"/><path d="M5 28q7-6 15-1t15-1M5 33q7-6 15-1t15-1M5 19h30M10 23V12m20 11V12m-20 0q10 12 20 0" fill="none" stroke="#e8efe0" stroke-width="1.6"/><circle cx="20" cy="10" r="4" fill="#f6a469"/></svg><div>서울 투어<small>HISTORY ATLAS</small></div></div>
+<nav aria-label="시범 장소"><button id="siteBridge">옛 성수대교</button><button id="siteRace">뚝섬 경마장</button></nav>
+<button id="info" class="row"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M4 3h12l4 4v14H4zM8 9h6M8 13h8M8 17h6"/></svg>사료와 한계</button>
+</header>
+<main>
+<div class="mesh"></div><canvas tabindex="0" aria-label="회전 가능한 입체 모형. 방향키로 회전하고 더하기와 빼기로 확대 및 축소합니다."></canvas>
+<div id="labels"></div>
+<section class="caption"><div class="tag" id="year"></div><h1 id="title"></h1><p id="subtitle"></p></section>
+<div class="north" id="north">N<svg width="24" height="37" viewBox="0 0 24 37"><path d="M12 1L21 33L12 27L3 33Z" fill="#20554b"/><path d="M12 1V27L3 33Z" fill="#b2542d"/></svg></div>
+<div class="legend"><span><i></i>도면·기록 수치</span><span><i></i>해석·추정</span></div>
+<div id="note" class="note"></div>
+<div class="controls"><div class="switches"><button id="viewModel">입체 모형</button><button id="viewFacts">기록만</button><button id="viewThird"></button></div></div>
+<div class="tools">
+<button id="minus" aria-label="축소" title="축소">−</button><button id="plus" aria-label="확대" title="확대">+</button>
+<button id="labelsBtn" title="표시 전환" aria-label="표시 전환"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M2 12Q12 -3 22 12Q12 27 2 12Z"/><circle cx="12" cy="12" r="3.5"/></svg></button>
+<button id="reset" aria-label="시점 초기화" title="시점 초기화">↺</button></div>
+<div class="help">드래그로 회전　·　휠 또는 두 손가락으로 확대　·　Shift + 드래그로 이동</div>
+<div id="failure" hidden>입체 화면을 열지 못했습니다. WebGL 2를 지원하는 브라우저에서 확인하세요.<br><a href="ttukseom-1986.svg">1986년 정적 지도 보기</a></div>
+</main>
+<dialog id="sources"><div class="row"><h2>사료와 한계</h2><button id="close" aria-label="닫기">×</button></div>
+<h3>공통 기준 · 1986년판</h3>
+<p>서울특별시 발행, 서울역사박물관 소장 <a href="https://museum.seoul.go.kr/archive/archiveNew/NR_relicView.do?cdLanguage=KOR&amp;mcseqno1=055810&amp;mcseqno2=00000&amp;mcsjgbnc=PS01003026001">한강 서울지구 지형도 제12도엽</a> (055810, 공공누리 제1유형). 8월 항공사진과 10월 현지조사를 반영한 지도에서 기호와 표고를 선별하고 서울 투어 좌표로 옮겼습니다.</p>
+<section id="bridgeInfo">
+<h3>옛 성수대교 · 한강 위 네 경간</h3>
+<p><b>기록</b>　도면에서 교각 기호 5개와 교면 표고 30.2, 30.0 m를 읽었습니다. <a href="https://www.archives.go.kr/next/newsearch/listSubjectDescription.do?id=001921&amp;sitePage=1-2-2&amp;subjectTypeId=06">국가기록원</a> 및 <a href="https://renetopia.net/seongsu-bridge-collapse/">르네방재정책연구원</a> 자료의 경간 120 m, 현수부 48 m, 폭 19.4 m를 적용했습니다.</p>
+<p><b>사진 해석</b>　<a href="https://archives.seoul.go.kr/item/0000000000007928">서울기록원 7928</a>의 1979년 10월 11일 생산 기록에서 트러스, 아치형 개구부, 난간과 가로등 형태를 참고했습니다. 개별 촬영일은 미상입니다.</p>
+<p><b>추정과 미상</b>　1986년의 부재 치수·색·조명 배치와 수위는 미상입니다. 교각의 보이는 높이, 철골 깊이, 교면 기울기와 수면은 모형 설정입니다. 양끝에서 절단한 구간이며 양안 접속부와 현대 다리는 포함하지 않습니다. 30.2 m 표고점은 모형 북단 밖 약 19 m에 있습니다.</p>
+</section>
+<section id="raceInfo">
+<h3>뚝섬 경마장 · 지면과 기호</h3>
+<p><b>기록</b>　1986년판의 두 실선과 건물 기호 37개, 표고점 6개입니다. <a href="https://www.sgilbo.kr/ko-kr/articles/30982">서울역사아카이브 제공 1974년 항공사진 수록 기사</a>에서도 밝은 타원 띠가 보입니다. 두 시기의 내부 시설과 식생이 같다고 볼 수 없습니다.</p>
+<p><b>추정</b>　두 실선을 주로로 해석했습니다. 반투명 면은 여섯 점 사이에만 그린 삼각망입니다. 표고 차이를 12배로 키워 평면 기호 위에 띄웠습니다. 삼각망 밖의 지형과 건물 높이는 미상입니다.</p>
+<p><b>위치 오차</b>　1986년판과 현대 건물 중심 13곳의 대조 RMSE는 2.58 m입니다. 독립 측량 정확도는 미상입니다. <a href="https://museum.seoul.go.kr/archive/archiveNew/NR_archiveView.do?ctgryId=CTGRY785&amp;fileId=H-TRNS-67516-785&amp;fileSn=300&amp;type=C&amp;upperNodeId=CTGRY785">1957년 서울특별시 지도 제6장</a> (1901공병기지측지부대, 서울역사박물관 소장, 공공누리 제1유형)의 외곽을 별도 전사했습니다. 46.2 m의 중심 차이로 실제 이전을 판단할 수 없습니다.</p>
+</section>
+<p>원자료 링크는 선택할 때만 외부에서 열립니다.</p></dialog>
+<script>/*SCRIPT*/</script></body></html>
