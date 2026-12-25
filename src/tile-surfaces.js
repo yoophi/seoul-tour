@@ -8,6 +8,25 @@ import {villageGround} from './namsangol.js'
 import {palaceGround} from './palace-grounds.js'
 import * as T from 'three'
 
+export function joinOffsets(segments,reach){
+ // Join adjacent offsets at their tangent intersection. Limit the miter
+ // on short segments and switchbacks so the inside edge cannot fold back.
+ for(let i=1;i<segments.length;i++){
+  const a=segments[i-1],b=segments[i]
+  const den=1+a.u*b.u+a.v*b.v
+  if(den<.5)continue
+  const slope=(a.u*b.v-a.v*b.u)/den
+  const limit=.45*Math.min(a.end-a.start,b.end-b.start)/reach
+  a.out=b.in=Math.max(-limit,Math.min(limit,slope))
+ }
+}
+export function offsetPoint(s,t,d){
+ const {x,z,u,v,start}=s
+ const f=(t-start)/(s.end-start)
+ const k=t-start+d*((s.in||0)*(1-f)-(s.out||0)*f)
+ return [x+u*k-v*d,z+v*k+u*d]
+}
+
 // Atlas extracts retain shared vertices but not the original OSM node IDs.
 // Trim at connected branches only. A projected crossing alone may be a bridge.
 // RVWD includes margins. Use RDLN only where an equal-width layout fits.
@@ -82,25 +101,11 @@ export function tileMarkings(roads,ngii=false){
    segments.push({x,z,u:dx/len,v:dz/len,start:length,end:length+len})
    length+=len
   }
-  // Join adjacent offsets at their tangent intersection. Limit the miter
-  // on short segments and switchbacks so the inside edge cannot fold back.
-  for(let i=1;i<segments.length;i++){
-   const a=segments[i-1],b=segments[i]
-   const den=1+a.u*b.u+a.v*b.v
-   if(den<.5)continue
-   const slope=(a.u*b.v-a.v*b.u)/den
-   const limit=.45*Math.min(a.end-a.start,b.end-b.start)/(w/2+1)
-   a.out=b.in=Math.max(-limit,Math.min(limit,slope))
-  }
+  joinOffsets(segments,w/2+1)
   cuts.sort((a,b)=>a[0]-b[0])
   function stroke(s,a,b){
-   const {x,z,u,v,start}=s
    for(const [kind,d] of stripes){
-    const point=t=>{
-     const f=(t-start)/(s.end-start)
-     const k=t-start+d*((s.in||0)*(1-f)-(s.out||0)*f)
-     return [x+u*k-v*d,z+v*k+u*d]
-    }
+    const point=t=>offsetPoint(s,t,d)
     const line=(l,r)=>{if(r-l>(kind==='dash'?.65:.14))paths.push([id,kind,[point(l),point(r)]])}
     if(kind==='dash'){
      for(let t=Math.floor(a/8)*8;t<b;t+=8)line(Math.max(a,t),Math.min(b,t+3.6))
