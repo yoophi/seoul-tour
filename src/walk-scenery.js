@@ -1,7 +1,7 @@
 import {bridges,structures} from './walk-structures.js'
 import * as T from 'three'
 import context from './walk-context.json' with {type:'json'}
-import {clip,pavementHeight} from './metro-markings.js'
+import {clip,pavementHeight,terrainFaces} from './metro-markings.js'
 
 // Visual treatments, not surveyed paving types. Side and road classifications
 // come from the actual playback polyline (scripts/walk-survey.py).
@@ -61,28 +61,6 @@ function paving(pattern){
  const tex=new T.CanvasTexture(canvas)
  tex.wrapT=T.RepeatWrapping;tex.colorSpace=T.SRGBColorSpace;tex.anisotropy=4
  return tex
-}
-
-// One cell owns each clipped polygon. Split again along every terrain
-// triangle boundary so paving follows steep grades without floating.
-function terrainFaces(poly,d,emit){
- const stride=500/(d.terrain.length-1)
- for(const axis of [0,1]){
-  const low=axis?d.z:d.x
-  poly=clip(clip(poly,axis,low,1),axis,low+500,-1)
- }
- if(poly.length<3)return
- let pieces=[poly.map(([x,z,u,v])=>[x,z,u,v,x+z])]
- for(const axis of [0,1,4]){
-  const values=pieces.flatMap(face=>face.map(v=>v[axis]))
-  const end=Math.max(...values)
-  for(let k=Math.floor(Math.min(...values)/stride)+1;k*stride<end;k++){
-   const split=k*stride
-   pieces=pieces.flatMap(face=>face.some(p=>p[axis]<split)&&face.some(p=>p[axis]>split)?
-    [clip(face,axis,split,-1),clip(face,axis,split,1)]:[face])
-  }
- }
- for(const face of pieces)emit(face)
 }
 
 function batch(){
