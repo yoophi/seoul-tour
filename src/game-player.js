@@ -27,8 +27,7 @@ export function gameAvatar(){
 }
 
 // One leg per user click. Detour vertices never become visible waypoints.
-export function gamePlayer(update){
- const planner=walkPlanner()
+export function gamePlayer(update,planner=walkPlanner()){
  const player={x:140,z:0,heading:0,distance:0,legs:[],progress:0,paused:false,
   get trail(){return this.legs[0]?.trail??null},
   message:''}

@@ -73,7 +73,7 @@ export function destinationMarkers(scene,labels){
  }
 }
 
-export function gameMode({scene,stream,environment,layers,renderer,update,canvas,sun,height,ground}){
+export function gameMode({scene,stream,environment,layers,renderer,update,canvas,sun,height,ground,impact}){
  document.title='게임 모드 · 서울투어'
  const hud=gamePanel(),output=hud.querySelector('output')
  const pad=hud.querySelector('#gameStick'),hint=hud.querySelector('[data-hint]')
@@ -82,14 +82,15 @@ export function gameMode({scene,stream,environment,layers,renderer,update,canvas
  const insertButton=hud.querySelector('[data-insert]'),pauseButton=hud.querySelector('[data-pause]')
  const resetButton=hud.querySelector('[data-reset]'),cancelButton=hud.querySelector('[data-cancel]')
  const avatar=gameAvatar()
- const params=new URLSearchParams(location.search),multi=params.get('multi')==='1'
+ const params=new URLSearchParams(location.search),multi=!impact&&params.get('multi')==='1'
  const showcase=multi&&params.get('showcase')==='1'
  const rig=walkCamera(scene,{avatar,rearTilt:.88,firstTilt:multi ? .12 : undefined}),settings=walkSettings(params)
  rig.height=size
  rig.setCharacter(settings.character)
  rig.enter()
  rig.tilt=settings.tilt
- const {player,moveTo,insertWaypoint,advance,stop,pause}=gamePlayer(update)
+ const {player,moveTo,insertWaypoint,advance,stop,pause}=gamePlayer(update,impact?.planner)
+ if(impact)Object.assign(player,impact.spawn)
  const sprint=gameSprint(),showSprint=sprintMeter(hud)
  const hold=source=>down=>{sprint.hold(source,down);update()}
  const room=multi
@@ -134,7 +135,8 @@ export function gameMode({scene,stream,environment,layers,renderer,update,canvas
    if(demo)endDemo()
    stop('이동 중')
    selection.reset()
-   buildings.start(player.x,player.z)
+   if(impact)impact.halt()
+   else buildings.start(player.x,player.z)
    last=undefined
   }
   if(!vector&&stick)player.message='정지'
@@ -148,7 +150,7 @@ export function gameMode({scene,stream,environment,layers,renderer,update,canvas
   update()
  }
  for(const button of modes)button.onclick=()=>{view(button.dataset.mode);button.blur()}
- view('first')
+ view(impact?'bird':'first')
  function aim(x,y){
   ray.setFromCamera({x:2*x/innerWidth-1,y:1-2*y/innerHeight},rig.camera)
   ray.far=rig.camera.far
@@ -166,6 +168,7 @@ export function gameMode({scene,stream,environment,layers,renderer,update,canvas
  }
  function target(x,y,mode){
   if(!ready||stick||room&&!room.joined)return
+  if(mode!=='insert')impact?.halt()
   if(mode==='insert'&&!player.legs.length){
    player.message='먼저 우클릭으로 목적지를 지정하세요'
    update()
@@ -194,7 +197,7 @@ export function gameMode({scene,stream,environment,layers,renderer,update,canvas
  const reset=()=>{rig.reset();update()}
  const cancelTouch=touchControls(canvas,pad,{look,zoom,steer:setStick,tap,
   sprintButton:hud.querySelector('[data-sprint]'),sprint:hold('touch')})
- function cancel(){cancelTouch();selection.reset();stop()}
+ function cancel(){impact?.halt();cancelTouch();selection.reset();stop()}
  desktopControls(canvas,{pause:()=>demo?endDemo():pause(),stop:()=>demo?endDemo():cancel(),look,zoom,reset,tap,sprint:hold('keyboard'),
   target(x,y,mode){
    selection.reset()
@@ -207,8 +210,10 @@ export function gameMode({scene,stream,environment,layers,renderer,update,canvas
  pauseButton.onclick=pause
  cancelButton.onclick=cancel
  document.addEventListener('visibilitychange',()=>{last=undefined})
+ impact?.connect({hud,player,avatar,rig,sprint,cancel,stop})
  function move(dt){
-  if(stick)return steer(player,stick,rig.camera,buildings.at(player.x,player.z),dt)
+  if(impact?.direct)return impact.forward(dt)
+  if(stick)return steer(player,stick,rig.camera,impact?()=>true:buildings.at(player.x,player.z),dt)
   if(player.paused||!player.trail)return false
   const before=player.distance
   advance(dt)
@@ -224,6 +229,7 @@ export function gameMode({scene,stream,environment,layers,renderer,update,canvas
   const before=player.distance
   if(dt){
    if(demo)move(dt)
+   else if(impact)sprint.step(dt,scaled=>impact.travel(dt,scaled,move))
    else sprint.step(dt,move)
   }
   const {x,z,trail,legs,progress,paused,distance}=player
@@ -242,7 +248,7 @@ export function gameMode({scene,stream,environment,layers,renderer,update,canvas
   const shown={x,z,heading,facing}
   const pose={x,z,heading,span:size*4.2,walking:true,sight:rig.follow(shown,stream.floors())}
   const state=stream.sync(rig.area,pose,layers,false,environment,false)
-  const floors=stream.floors(),moving=stick?distance>before:!!trail&&!paused
+  const floors=stream.floors(),moving=stick||impact?.direct?distance>before:!!trail&&!paused
   ready=rig.place(shown,distance,moving,floors,environment.dark,stream.facades())
   hud.dataset.ready=String(ready)
   if(!ready){
@@ -252,6 +258,7 @@ export function gameMode({scene,stream,environment,layers,renderer,update,canvas
   stream.animate(layers,pose,environment)
   drawDestinations(legs,(a,b)=>floorHeight(floors,a,b)??height(a,b),rig.camera)
   room?.frame(now,moving,floors,dt)
+  impact?.frame(dt,floors,facing,moving)
   if(rig.caster)renderGiantShadow(renderer,scene,rig.camera,sun,rig.caster,size)
   else renderer.render(scene,rig.camera)
   const remaining=legs.reduce((sum,leg)=>sum+(leg.trail?.length??0),-progress)

@@ -376,7 +376,7 @@ export async function streaming(scene,ground,height,update,renderer,borough){
   for(const item of active)if(item.move)count+=item.move(!layers.ngii&&layers.traffic&&level===3,env.elapsed,env.minutes,view.span,view)
   return count
  }
- return {sync,animate,places,
+ return {sync,animate,places,units:()=>active,
   gpsDirection:p=>matchRoad(active,p),
   roadSurfaces:()=>active.flatMap(u=>[u.floor,u.root.getObjectByName('elevated-roads')]).filter(o=>o?.visible),
   pickBuilding:ray=>buildingHit(ray,active,custom.walls()),facades:()=>active.map(e=>e.facade).filter(Boolean).concat(custom.walls()),labels:()=>custom.labels().concat(active.flatMap(m=>m.labels||[]).filter(p=>!named.has(p.name))),floors:()=>active.map(e=>e.floor).filter(Boolean)}
