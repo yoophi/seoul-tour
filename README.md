@@ -36,6 +36,7 @@
 - **걷기**를 누르고 길 위에 출발점부터 순서대로 두 곳 이상 찍은 뒤 **걷기 시작**을 누른다. 선 위나 구간의 ＋를 누르면 두 지점 사이에 경유지가 추가된다. C를 누를 때마다 후방 → 1인칭 → 버드뷰 순서로 전환한다. 드래그로 주변을 보고 휠로 줌을 조절한다. [망원시장 예시 열기](https://yoophi.github.io/seoul-tour/metro.html?walk=market) · [버드뷰 예시 열기](https://yoophi.github.io/seoul-tour/metro.html?walk=market&camera=bird) · [걷기 모드 설계와 조작법](docs/WALK_MODE.md)
 - **건물 통과 허용**은 경로 편집 창과 걷는 중 왼쪽 위에서 바꾼다. 기본은 건물 우회다. 체크하면 직접 찍은 경유지나 추천 산책의 원래 경로를 그대로 따라간다. 건물 안에서는 시야가 가릴 수 있다. [충돌 보정 범위](docs/WALK-COLLISION.md)
 - **걷기 기본 설정**은 이 브라우저의 `localStorage`에 저장한다. 직접 고른 크기(사람·10·30·150 m), 시점(후방·1인칭·버드뷰), 버드뷰 각도와 건물 통과 여부를 다음 산책에도 적용한다. 링크의 `giant`와 `camera`는 해당 방문에서 우선하며 저장된 설정을 바꾸지 않는다.
+- **[게임 모드](docs/GAME-MODE.md)**는 지도 메뉴의 기타에서 연다. 150 m 괴물의 1인칭으로 시작하고, 바닥을 우클릭하면 15층 이상 건물을 피해 목적지까지 걷는다. 모바일은 화면을 드래그해 시선을 조절하고 왼쪽 조이스틱으로 걷는다. 자동 이동은 오른쪽 **목적지** 버튼을 누른 뒤 바닥을 탭한다. [LAN 2인 데모](docs/GAME-MODE.md#같은-네트워크에서-2인-게임-실행)는 빌드 후 `bun scripts/game-server.js`로 실행한다.
 - **거대괴물**은 산책 경로 편집 창의 걷기 모드에서 선택한다. 키 10·30·150 m에 맞춰 모델과 눈높이, 보폭, 속도가 바뀐다. 이동 중에도 왼쪽 위에서 바꿀 수 있다. [150 m 후방](https://yoophi.github.io/seoul-tour/metro.html?walk=market&giant=150) · [150 m 1인칭](https://yoophi.github.io/seoul-tour/metro.html?walk=market&giant=150&camera=first)
 - [망원 한강](https://yoophi.github.io/seoul-tour/metro.html#v=-450,7,410,-.6,.61,950)에서 **레이어 → 한강 물결 효과**로 강변 색과 윤슬을 켜거나 끌 수 있다. [전후 화면과 수면 구현](docs/HAN-RIVER.md)
 - **지도 메뉴 → 위치와 조작 도움말 → 디버그 데이터** 스위치를 켜면 현재 줌, 실제 모델 단계, 화면과 주변의 로딩 상태를 볼 수 있다. [줌과 모델 로딩 기준](#줌과-모델-로딩-기준)에서 각 수치의 의미를 설명한다.

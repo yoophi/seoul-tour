@@ -57,14 +57,14 @@ export function cameraClearance(){
  }
 }
 
-export function walkCamera(scene){
+export function walkCamera(scene,{avatar=giantModel(),rearTilt=.44,firstTilt}={}){
  const street=new T.PerspectiveCamera(65,1,.055,440)
  const bird=new T.OrthographicCamera(-1,1,1,-1,1,11000)
  // Bound streaming around the feet even when the lens points at the horizon.
  const area=new T.OrthographicCamera(-420,420,420,-420,1,3000)
  area.up.set(0,0,-1)
  const clear=cameraClearance()
- const avatar=giantModel(),fog=new T.Fog(0xeceadf,155,410)
+ const fog=new T.Fog(0xeceadf,155,410)
  let height=0
  function resize(m){
   if(m===height||m!==0&&!sizes.includes(m))return
@@ -105,14 +105,14 @@ export function walkCamera(scene){
   Object.assign(bird,{top:half,bottom:-half,left:-half*aspect,right:half*aspect})
   bird.updateProjectionMatrix();bird.updateMatrixWorld()
  }
- function place({x,z,heading},distance,moving,floors,dark,walls,aspect=innerWidth/innerHeight){
+ function place({x,z,heading,facing=heading},distance,moving,floors,dark,walls,aspect=innerWidth/innerHeight){
   const y=floorHeight(floors,x,z)
   if(y===undefined)return false
   fog.color.set(dark>.5?0x394557:0xeceadf)
   const first=mode==='first'
   avatar.body.visible=!first
   avatar.body.position.set(x,y,z)
-  avatar.body.rotation.y=-Math.PI/2-heading
+  avatar.body.rotation.y=-Math.PI/2-facing
   avatar.move(distance,moving)
   if(mode==='bird'){
    positionBird({x,z,heading},y,aspect)
@@ -130,12 +130,12 @@ export function walkCamera(scene){
   camera.far=fog.far+30
   target.set(x,y+(height?height*avatar.eyeRatio:eyeHeight),z)
   if(first){
-   const angle=clamp(pitch-(height?Math.min(.48,height*.008+.16):0),-1.48,1.4)
+   const angle=clamp(pitch-(height?firstTilt??Math.min(.48,height*.008+.16):0),-1.48,1.4)
    camera.position.copy(target)
    direction.set(Math.cos(a)*Math.cos(angle),Math.sin(angle),Math.sin(a)*Math.cos(angle))
    camera.lookAt(target.add(direction))
   }else{
-   const tilt=clamp((height?.44:.31)-pitch,height?.06:-.08,1.35)
+   const tilt=clamp((height?rearTilt:.31)-pitch,height?.06:-.08,1.35)
    const range=height?radius/4.6*height*2.1:radius
    const back=range*Math.cos(tilt)
    const rise=height?height*.49:1.2
@@ -161,7 +161,7 @@ export function walkCamera(scene){
   camera.aspect=aspect
   camera.updateProjectionMatrix();camera.updateMatrixWorld()
  }
- return {area,place,reset,look,zoom,setCharacter:avatar.setCharacter,
+ return {area,place,reset,look,zoom,faceForward(){yaw=0},setCharacter:avatar.setCharacter,
   get camera(){return mode==='bird'?bird:street},
   get caster(){return height&&avatar.body.visible?avatar.body.position:null},
   get height(){return height},set height(m){resize(m)},
