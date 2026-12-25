@@ -41,7 +41,7 @@ const showDebug=debugPanel(update),prompts=promptPanel($)
 let boundaries,wetView=false
 if(NGII_ASSETS.roads&&new URLSearchParams(location.search).get('roads')==='ngii')Object.assign(layers,preset('roads'),{ngii:true,rivers:false})
 const demoName=new URLSearchParams(location.search).get('demo')
-const game=demoName==='game',rts=demoName==='rts',gathering=game||rts||demoName==='donggyo'||demoName==='seongsan'
+const game=demoName==='game'||demoName==='impact',rts=demoName==='rts',gathering=game||rts||demoName==='donggyo'||demoName==='seongsan'
 if(gathering){
  document.body.classList.add('demo')
  Object.assign(layers,preset('all'),{traffic:false,education:!rts&&!game,ngii:false})
@@ -386,6 +386,10 @@ async function start(){
   const [data,city]=await Promise.all([demo,streaming(scene,ground,height,update,renderer)])
   stream=city
   const context={scene,stream,environment,layers,renderer,update,canvas,camera,view,sun,height,ground}
+  if(demoName==='impact'){
+   const {createImpact}=await import('./game-impact.js')
+   context.impact=await createImpact(context)
+  }
   demoFrame=game?data.gameMode(context):rts?data.rtsDemo(context):
    gathering?data.schoolCrowd({...context,transfer:demoName==='seongsan'}):
    driveDemo({points:data.points,segments:data.segments,scene,stream,environment,layers,renderer,update,textureCanvas})
