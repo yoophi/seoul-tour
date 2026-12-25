@@ -1,5 +1,5 @@
 import {DoubleSide,Group,Mesh,MeshBasicMaterial,RingGeometry,Vector3} from 'three'
-import {gameAvatar,size} from './game-player.js'
+import {gameAvatar,size,turnTowards} from './game-player.js'
 import {floorHeight} from './walk-camera.js'
 
 function browserId(){
@@ -119,15 +119,16 @@ export function multiplayer({scene,rig,player,hud,update,height,stop,showcase=fa
    const hit=ray.intersectObject(avatar.body).find(h=>h.object.visible)
    select(!ring.visible&&!!hit&&!blocked(hit))
   },
-  frame(now,moving,floors){
+  frame(now,moving,floors,dt){
    publish(moving&&!document.hidden,now)
    if(!peer)return
    const t=previous?Math.max(0,Math.min(1,(now-received)/100)):1
    const lerp=k=>t===1?peer[k]:previous[k]+(peer[k]-previous[k])*t
-   shown={x:lerp('x'),z:lerp('z'),distance:lerp('distance')}
+   const facing=turnTowards(shown?.facing??peer.facing,peer.facing,dt)
+   shown={x:lerp('x'),z:lerp('z'),distance:lerp('distance'),facing}
    const {x,z,distance}=shown,y=floorHeight(floors,x,z)??height(x,z)
    avatar.body.position.set(x,y,z)
-   avatar.body.rotation.y=-Math.PI/2-peer.facing
+   avatar.body.rotation.y=-Math.PI/2-facing
    avatar.body.visible=true
    avatar.move(distance,peer.moving)
    if(ring.visible){
@@ -145,7 +146,7 @@ export function multiplayer({scene,rig,player,hud,update,height,stop,showcase=fa
     label.style.top=ring.visible?'max(var(--peer-top),'+top+')':top
    }
    hud.dataset.peer=JSON.stringify({nickname:peer.nickname,x,z,distance,moving:peer.moving,seq:peer.seq})
-   if(t<1)update()
+   if(t<1||facing!==peer.facing)update()
   }
  }
 }

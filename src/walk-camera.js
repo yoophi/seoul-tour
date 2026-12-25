@@ -161,7 +161,12 @@ export function walkCamera(scene,{avatar=giantModel(),rearTilt=.44,firstTilt}={}
   camera.aspect=aspect
   camera.updateProjectionMatrix();camera.updateMatrixWorld()
  }
- return {area,place,reset,look,zoom,faceForward(){yaw=0},setCharacter:avatar.setCharacter,
+ function faceForward(){
+  const offset=yaw
+  yaw=0
+  return offset
+ }
+ return {area,place,reset,look,zoom,faceForward,setCharacter:avatar.setCharacter,
   get camera(){return mode==='bird'?bird:street},
   get caster(){return height&&avatar.body.visible?avatar.body.position:null},
   get height(){return height},set height(m){resize(m)},

@@ -6,8 +6,7 @@ export function stickVector(dx,dy,limit){
  return {x:dx*scale,y:dy*scale}
 }
 
-// A destination consumes one successful ground tap. Waypoints remain
-// enabled for consecutive taps until the player switches back to the camera.
+// Replacement is one-shot. Waypoint insertion allows consecutive taps.
 export function touchSelection(target,changed){
  let mode='camera'
  function set(next){
@@ -21,7 +20,7 @@ export function touchSelection(target,changed){
   reset(){set('camera')},
   tap(x,y){
    if(mode==='camera')return
-   if(target(x,y,mode==='append')&&mode==='destination')set('camera')
+   if(target(x,y,mode)&&mode==='destination')set('camera')
   }
  }
 }

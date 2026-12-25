@@ -13,9 +13,9 @@ const magnitude=({x,y})=>Math.hypot(x,y)
 
 test('기본 지도 탭은 경로를 바꾸지 않고 목적지는 유효한 바닥 탭 한 번만 받는다',()=>{
  const targets=[],modes=[]
- const selection=touchSelection((x,y,append)=>{
+ const selection=touchSelection((x,y,mode)=>{
   if(y<100)return false
-  targets.push([x,y,append])
+  targets.push([x,y,mode])
   return true
  },mode=>modes.push(mode))
  selection.tap(20,300)
@@ -25,7 +25,7 @@ test('기본 지도 탭은 경로를 바꾸지 않고 목적지는 유효한 바
  assert.equal(selection.mode,'destination')
  selection.tap(50,230)
  selection.tap(90,310)
- assert.deepEqual(targets,[[50,230,false]])
+ assert.deepEqual(targets,[[50,230,'destination']])
  assert.deepEqual(modes,['destination','camera'])
  selection.toggle('destination')
  selection.toggle('destination')
@@ -33,18 +33,18 @@ test('기본 지도 탭은 경로를 바꾸지 않고 목적지는 유효한 바
  assert.equal(targets.length,1)
 })
 
-test('경유지는 연속 추가하고 목적지로 전환하거나 직접 걷기 시작하면 추가를 멈춘다',()=>{
+test('경유지는 연속 삽입하고 목적지 교체 또는 초기화하면 삽입을 멈춘다',()=>{
  const calls=[]
  const selection=touchSelection((...args)=>calls.push(args),()=>{})
- selection.toggle('append')
+ selection.toggle('insert')
  selection.tap(1,2)
  selection.tap(3,4)
  selection.toggle('destination')
  selection.tap(5,6)
- selection.toggle('append')
+ selection.toggle('insert')
  selection.reset()
  selection.tap(7,8)
- assert.deepEqual(calls,[[1,2,true],[3,4,true],[5,6,false]])
+ assert.deepEqual(calls,[[1,2,'insert'],[3,4,'insert'],[5,6,'destination']])
 })
 
 test('조이스틱은 가벼운 탭을 무시하고 드래그 길이에 따라 속도를 제한한다',()=>{

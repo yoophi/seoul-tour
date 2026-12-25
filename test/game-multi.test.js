@@ -29,7 +29,7 @@ function client(t){
  socket.onopen()
  assert.deepEqual(sent.shift(),{id:'a'.repeat(32),nick:'하늘',showcase:false})
  socket.receive('welcome',{nickname:'하늘',character:'b',x:140,z:0,facing:0,distance:0,moving:false})
- return {socket,player,sent,hud,scene,camera,room,ring:scene.children[1],body:scene.children[0],frame:(now,moving=false)=>room.frame(now,moving,[])}
+ return {socket,player,sent,hud,scene,camera,room,ring:scene.children[1],body:scene.children[0],frame:(now,moving=false)=>room.frame(now,moving,[],.05)}
 }
 
 test('짧은 이동도 도착 좌표를 보내며 연속 이동은 100 ms 간격으로 전송한다',t=>{
@@ -67,6 +67,19 @@ test('상대 좌표를 보간하고 퇴장 시 모델과 위치를 숨긴다',t=
  socket.receive('left')
  assert.equal(body.visible,false)
  assert.equal(hud.dataset.peer,undefined)
+})
+
+test('상대방도 방향이 바뀔 때 즉시 꺾이지 않고 정지 후에도 회전을 마친다',t=>{
+ const {socket,body,frame}=client(t)
+ const peer={nickname:'한강',character:'l',x:350,z:0,facing:0,distance:0,moving:false,seq:0}
+ socket.receive('peer',peer)
+ frame(100)
+ const initial=body.rotation.y
+ socket.receive('peer',{...peer,facing:Math.PI/2,seq:1})
+ frame(150)
+ assert.ok(body.rotation.y<initial&&body.rotation.y>initial-Math.PI/2)
+ for(let now=200;now<=2000;now+=50)frame(now)
+ assert.equal(body.rotation.y,-Math.PI)
 })
 
 test('상대 선택 원과 이름 위 거리는 두 사람의 위치를 따르고 퇴장 시 초기화된다',t=>{
