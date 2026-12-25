@@ -1,7 +1,19 @@
 import {walkPlanner} from './walk-plan.js'
-import {walkingSpeed} from './walk-giant.js'
+import {giantModel,walkingSpeed} from './walk-giant.js'
 
 export const size=150,minFloors=15
+
+// Draw both players over the ground rings, retaining depth tests against
+// the city and between their body parts.
+export function gameAvatar(){
+ const avatar=giantModel()
+ avatar.body.traverse(part=>{
+  if(!part.isMesh)return
+  part.material.transparent=true
+  part.renderOrder=22
+ })
+ return avatar
+}
 
 // One leg per user click. Detour vertices never become visible waypoints.
 export function gamePlayer(update){

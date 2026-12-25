@@ -12,6 +12,10 @@ export function gamePanel(){
  #gameHud .roomStatus,#gameHud .peerName{position:absolute;left:50%;transform:translateX(-50%);background:#092f34df;color:white;font-size:13px;padding:5px 12px;border-radius:20px;max-width:min(94%,390px);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
  #gameHud .roomStatus{top:calc(var(--t) + 9px)}
  #gameHud .peerName{background:#0b695e;border:1px solid #fcfffa;transform:translate(-50%,-100%);max-width:36vw}
+ #gameHud .peerName.selected{--peer-top:calc(var(--t) + 112px);background:#152f33f5;border:2px solid #ffda57;text-align:center;padding:4px 12px;line-height:1.25;border-radius:14px;box-shadow:0 2px 10px #10262255}
+ #gameHud .peerName.selected strong{display:block;font-variant-numeric:tabular-nums;color:#ffda57;font-size:15px}
+ @media(max-width:850px) and (orientation:portrait){#gameHud .peerName.selected{--peer-top:calc(var(--t) + 143px)}}
+ @media(orientation:landscape) and (max-height:480px){#gameHud .peerName.selected{--peer-top:calc(var(--t) + 90px);font-size:12px}}
  @media(max-width:850px){#gameHud .roomStatus{top:calc(var(--t) + 62px);font-size:12px}}
  @media(orientation:landscape) and (min-width:560px) and (max-width:850px){
   #gameHud header strong{display:none}
@@ -44,6 +48,9 @@ export function gamePanel(){
  #gameHud button[data-destination]{width:100%;border-radius:16px;background:var(--active);color:white;gap:7px}
  #gameHud button[data-destination][aria-pressed=true]{background:#cef6e8;color:#09544c;box-shadow:inset 0 0 0 2px var(--active)}
  #gameHud [data-destination][aria-pressed=false] .cancelPick,#gameHud [data-destination][aria-pressed=true] .startPick{display:none}
+ @media(min-width:681px) and (min-height:481px) and (not (any-pointer:coarse)){
+  #gameHud:has(.peerName.selected:not([hidden])) footer.glass{left:var(--l);transform:none;max-width:32vw;border-radius:18px}
+ }
  @media (any-pointer:coarse),(max-width:680px),(max-height:480px){
   #gameHud .touchOnly{display:flex}
   #gameHud .desktopOnly{display:none}

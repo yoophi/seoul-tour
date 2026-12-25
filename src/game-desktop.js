@@ -17,13 +17,13 @@ export function desktopControls(canvas,{target,tap,look,zoom,cycle,reset,pause,s
  })
  canvas.addEventListener('pointermove',e=>{
   if(e.pointerType==='touch'||!drag||!canvas.hasPointerCapture(e.pointerId))return
-  if(drag.append&&Math.hypot(e.clientX-drag.x,e.clientY-drag.y)<5)return
+  if(drag.tap&&Math.hypot(e.clientX-drag.x,e.clientY-drag.y)<5)return
   look(e.clientX-drag.x,e.clientY-drag.y)
   drag={x:e.clientX,y:e.clientY}
  })
  canvas.addEventListener('pointerup',e=>{
   if(e.pointerType==='touch')return
-  if(e.button===0&&drag?.tap){
+  if(e.button===0&&drag?.tap&&Math.hypot(e.clientX-drag.x,e.clientY-drag.y)<5){
    if(drag.append)target(e.clientX,e.clientY,true)
    else tap?.(e.clientX,e.clientY)
   }

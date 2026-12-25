@@ -1,8 +1,8 @@
 import * as T from 'three'
 import {walkCamera,floorHeight} from './walk-camera.js'
-import {giantModel,renderGiantShadow} from './walk-giant.js'
+import {renderGiantShadow} from './walk-giant.js'
 import {walkSettings} from './walk-settings.js'
-import {gamePlayer,size} from './game-player.js'
+import {gameAvatar,gamePlayer,size} from './game-player.js'
 import {desktopControls} from './game-desktop.js'
 import {multiplayer} from './game-multi.js'
 import {gamePanel} from './game-hud.js'
@@ -46,14 +46,7 @@ export function gameMode({scene,stream,environment,layers,renderer,update,canvas
  const destinationButton=hud.querySelector('[data-destination]')
  const appendButton=hud.querySelector('[data-append]'),pauseButton=hud.querySelector('[data-pause]')
  const resetButton=hud.querySelector('[data-reset]'),cancelButton=hud.querySelector('[data-cancel]')
- // Keep the opaque character in front of the destination marker without
- // losing depth testing against the city or the other body parts.
- const avatar=giantModel()
- avatar.body.traverse(part=>{
-  if(!part.isMesh)return
-  part.material.transparent=true
-  part.renderOrder=22
- })
+ const avatar=gameAvatar()
  const params=new URLSearchParams(location.search),multi=params.get('multi')==='1'
  const showcase=multi&&params.get('showcase')==='1'
  const rig=walkCamera(scene,{avatar,rearTilt:.88,firstTilt:multi ? .12 : undefined}),settings=walkSettings(params)
@@ -119,11 +112,25 @@ export function gameMode({scene,stream,environment,layers,renderer,update,canvas
  }
  for(const button of modes)button.onclick=()=>{view(button.dataset.mode);button.blur()}
  view('first')
+ function aim(x,y){
+  ray.setFromCamera({x:2*x/innerWidth-1,y:1-2*y/innerHeight},rig.camera)
+  ray.far=rig.camera.far
+ }
+ function tap(x,y){
+  if(selection.mode!=='camera')return selection.tap(x,y)
+  if(!ready||stick||!room?.peer)return
+  aim(x,y)
+  room.select(ray,hit=>{
+   if(avatar.body.visible&&ray.intersectObject(avatar.body).some(h=>h.object.visible&&h.distance<hit.distance))return true
+   if(ray.intersectObjects(stream.floors(),false)[0]?.distance<hit.distance)return true
+   const building=stream.pickBuilding(ray)
+   return building&&ray.ray.origin.distanceTo(building.point)<hit.distance
+  })
+ }
  function target(x,y,append=false){
   if(!ready||stick||room&&!room.joined)return
   if(demo)endDemo()
-  ray.setFromCamera({x:2*x/innerWidth-1,y:1-2*y/innerHeight},rig.camera)
-  ray.far=rig.camera.far
+  aim(x,y)
   const hit=ray.intersectObjects(stream.floors(),false)[0]??ray.intersectObject(ground,false)[0]
   if(!hit)return false
   if(!append||!player.legs.length)rig.faceForward()
@@ -133,9 +140,9 @@ export function gameMode({scene,stream,environment,layers,renderer,update,canvas
  const look=(dx,dy)=>{rig.look(dx,dy);update()}
  const zoom=factor=>{rig.zoom(factor);update()}
  const reset=()=>{rig.reset();update()}
- const cancelTouch=touchControls(canvas,pad,{look,zoom,steer:setStick,tap:selection.tap})
+ const cancelTouch=touchControls(canvas,pad,{look,zoom,steer:setStick,tap})
  function cancel(){cancelTouch();selection.reset();stop()}
- desktopControls(canvas,{pause:()=>demo?endDemo():pause(),stop:()=>demo?endDemo():cancel(),look,zoom,reset,tap:selection.tap,
+ desktopControls(canvas,{pause:()=>demo?endDemo():pause(),stop:()=>demo?endDemo():cancel(),look,zoom,reset,tap,
   target(x,y,append){
    selection.reset()
    if(target(x,y,append)===false&&!append)stop('바닥이 보이는 곳을 선택하세요')

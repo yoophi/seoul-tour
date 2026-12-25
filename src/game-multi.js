@@ -1,6 +1,5 @@
-import {Vector3} from 'three'
-import {giantModel} from './walk-giant.js'
-import {size} from './game-player.js'
+import {DoubleSide,Group,Mesh,MeshBasicMaterial,RingGeometry,Vector3} from 'three'
+import {gameAvatar,size} from './game-player.js'
 import {floorHeight} from './walk-camera.js'
 
 function browserId(){
@@ -14,28 +13,51 @@ function browserId(){
  return id
 }
 
+function selectionRing(){
+ const ring=new Group()
+ ring.rotation.x=-Math.PI/2
+ ring.visible=false
+ for(const [inner,outer,color,order] of [[43,52,0x422e12,18],[45,50,0xffda57,19]]){
+  const material=new MeshBasicMaterial({color,side:DoubleSide,transparent:true,depthTest:false,depthWrite:false})
+  const band=new Mesh(new RingGeometry(inner,outer,80),material)
+  band.renderOrder=order
+  ring.add(band)
+ }
+ return ring
+}
+
 export function multiplayer({scene,rig,player,hud,update,height,stop,showcase=false}){
  const label=document.createElement('span'),status=document.createElement('span')
+ const range=document.createElement('strong'),name=document.createElement('span')
+ range.hidden=true
+ label.append(range,name)
  label.className='peerName'
  status.className='roomStatus'
  status.setAttribute('role','status')
  hud.append(status,label)
- const avatar=giantModel(),point=new Vector3()
+ const avatar=gameAvatar(),point=new Vector3(),ring=selectionRing()
  avatar.resize(size)
  avatar.body.visible=false
- scene.add(avatar.body)
+ scene.add(avatar.body,ring)
  label.hidden=true
  const id=browserId(),nick=new URLSearchParams(location.search).get('nick')
  let socket,timer,me,peer,previous,received,shown,seq=0,lastSent=0,lastState
  function display(){
   status.textContent=me.nickname+' (나) · '+(peer?peer.nickname+' (상대)':'상대 대기 중')
  }
+ function select(active){
+  ring.visible=active
+  range.hidden=!active
+  label.className=active?'peerName selected':'peerName'
+  if(!active)range.textContent=''
+  update()
+ }
  function clearPeer(){
   peer=previous=shown=null
+  select(false)
   label.hidden=true
   avatar.body.visible=false
   delete hud.dataset.peer
-  update()
  }
  function connect(){
   status.textContent='2인 게임 연결 중…'
@@ -53,7 +75,7 @@ export function multiplayer({scene,rig,player,hud,update,height,stop,showcase=fa
     peer=state
     received=performance.now()
     avatar.setCharacter(peer.character)
-    label.textContent=peer.nickname
+    if(name.textContent!==peer.nickname)name.textContent=peer.nickname
    }else if(type==='left')clearPeer()
    display()
    update()
@@ -92,6 +114,11 @@ export function multiplayer({scene,rig,player,hud,update,height,stop,showcase=fa
   get joined(){return !!me},
   get spawn(){return me},
   get peer(){return peer},
+  select(ray,blocked){
+   if(!shown)return
+   const hit=ray.intersectObject(avatar.body).find(h=>h.object.visible)
+   select(!ring.visible&&!!hit&&!blocked(hit))
+  },
   frame(now,moving,floors){
    publish(moving&&!document.hidden,now)
    if(!peer)return
@@ -103,11 +130,19 @@ export function multiplayer({scene,rig,player,hud,update,height,stop,showcase=fa
    avatar.body.rotation.y=-Math.PI/2-peer.facing
    avatar.body.visible=true
    avatar.move(distance,peer.moving)
+   if(ring.visible){
+    ring.position.set(x,y+1,z)
+    const meters=Math.round(Math.hypot(x-player.x,z-player.z))+' m'
+    if(range.textContent!==meters)range.textContent=meters
+   }
    point.set(x,y+size+6,z).project(rig.camera)
+   // The head can be outside the viewport while the torso is still visible.
+   if(ring.visible&&point.y>1)point.set(x,y+size*.5,z).project(rig.camera)
    label.hidden=Math.abs(point.z)>1||Math.abs(point.x)>1||Math.abs(point.y)>1
    if(!label.hidden){
-    label.style.left=(point.x+1)*50+'%'
-    label.style.top=(1-point.y)*50+'%'
+    const left=(point.x+1)*50+'%',top=(1-point.y)*50+'%'
+    label.style.left=ring.visible?'clamp(18vw,'+left+',82vw)':left
+    label.style.top=ring.visible?'max(var(--peer-top),'+top+')':top
    }
    hud.dataset.peer=JSON.stringify({nickname:peer.nickname,x,z,distance,moving:peer.moving,seq:peer.seq})
    if(t<1)update()
