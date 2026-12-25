@@ -1,0 +1,75 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 880 830" width="880" height="830" lang="ko">
+<title>1986년 뚝섬 경마장 · 서울 투어 평면 자료</title>
+<desc>한강 서울지구 지형도 12번 도엽에서 선별한 윤곽과 표고점. 북쪽이 위이며 모든 위치는 추정이다.</desc>
+<style>
+text{font-family:'Apple SD Gothic Neo','Noto Sans KR',sans-serif;fill:#193839;font-size:15px}
+.track{stroke:#116664;fill:#9cd3c3;stroke-width:1.5}.symbol{fill:#264847}
+.dot{fill:#fffdf4;stroke:#264847;stroke-width:1.5}
+.height{fill:#ac4222;font-weight:700;paint-order:stroke;stroke:#fffdf4;stroke-width:3px}
+</style>
+<rect width="880" height="830" fill="#fffdf4"/>
+<text x="42" y="48" style="font-size:29px;font-weight:700">1986년 뚝섬 경마장</text>
+<text x="42" y="77">8월 항공촬영 · 10월 현지조사</text>
+<text x="838" y="47" text-anchor="end" style="font-weight:700">서울 투어　/　위치 추정</text>
+<text x="838" y="77" text-anchor="end">현대 건물 중심 13곳과의 차이　RMS 2.58 m</text>
+<path d="M42 96H838M42 714H838" stroke="#a8b5ab"/>
+<g transform="translate(797 160)"><text x="0" y="-22" text-anchor="middle">북</text><path d="M0 -14L9 15L0 9L-9 15Z" fill="#193839"/></g>
+<path class="track" fill-rule="evenodd" d="M182.8,246.73L159,266.64L147.96,280.31L139.4,294.31L131.23,311.93L125.14,331.76L121.66,353.14L120.15,387.09L123.32,405.01L128.91,422.67L137.71,441.81L147.39,457.82L157.35,470.75L169.39,483.15L185.79,496.31L199.24,504.9L226.04,518.16L274.96,535.42L609.18,648.04L623.59,651.36L639.89,652.35L657.4,650.47L677.81,644.32L694.67,636.42L709.19,626.64L720.02,616.65L736.78,596.59L743.04,586.78L755.12,562.96L765.34,530.51L769.74,492.3L767.54,463.62L759.57,435.25L746.82,410.75L737.87,398.62L727.5,387.56L705.88,371.32L696.17,366.27L544.39,310.45L335.38,231.25L304.01,223.66L282.89,220.45L261.76,219.98L247.54,221.21L232.9,224.3L200.33,236.63ZM238.62,243.17L199.53,260.15L180.57,274.06L173.38,280.92L158.7,300.46L150.87,315.6L144.18,335.5L140.06,367.9L141.21,389.69L145.19,406.62L150.38,420.67L158.92,437.4L166.26,448.79L181.98,466.89L207.75,487.55L228.51,498.72L249.48,506.2L481.97,585.01L620.7,630.37L648.33,631.66L658.8,629.62L674.72,624.26L699.11,609.77L714.85,594.38L722.86,583.78L735.54,559.89L745.88,531.38L750.18,506.27L749.91,481.34L747.54,467.9L742.75,451.97L733.48,431.36L718.72,410.73L696.5,391.81L672.65,380.37L399.11,277.97L325.74,249.33L290.68,241.53L264.19,239.51Z"/>
+<circle cx="625.91" cy="390.67" r="3.2" class="dot"/>
+<circle cx="628.06" cy="406.9" r="3.2" class="dot"/>
+<circle cx="242.64" cy="134.81" r="3.2" class="dot"/>
+<path class="symbol" fill-rule="evenodd" d="M276.87,142.57L258.11,135.76L257.3,136.76L247.09,166.47L247.82,167.61L264.91,173.07L266.32,172.01Z"/>
+<circle cx="257.03" cy="180.92" r="3.2" class="dot"/>
+<circle cx="235.54" cy="180.27" r="3.2" class="dot"/>
+<path class="symbol" fill-rule="evenodd" d="M263.05,192.45L250.04,190.81L248.62,191.87L247.37,208.44L260.65,209.75L261.93,207.49Z"/>
+<path class="symbol" fill-rule="evenodd" d="M270.9,118.56L265.3,131.64L265.76,133.11L353.75,164.14L357.11,161.34L393.37,174.49L401.48,176.05L404.79,167.17L404.33,165.7Z"/>
+<path class="symbol" fill-rule="evenodd" d="M297.88,161.62L292.27,177.44L293.61,178.51L373.02,206.5L375.5,206.85L376.58,205.51L382.25,190.29L381.25,189.49L299.56,160.22Z"/>
+<path class="symbol" fill-rule="evenodd" d="M312.12,202.7L307.93,214.72L308.19,217.12L355.92,229.04L361.55,230.26L362.36,229.26L365.21,216.17Z"/>
+<circle cx="374.4" cy="227.66" r="3.2" class="dot"/>
+<circle cx="422.43" cy="207.89" r="3.2" class="dot"/>
+<circle cx="411.03" cy="240.47" r="3.2" class="dot"/>
+<path class="symbol" fill-rule="evenodd" d="M452.92,227.75L448.53,237.96L449.33,239.7L469.91,246.32L474.3,236.1Z"/>
+<path class="symbol" fill-rule="evenodd" d="M410.15,171.47L406.83,180.35L407.7,182.69L493.95,211.77L496.97,211.45L500.49,201.63L499.69,199.89L411.56,170.4Z"/>
+<path class="symbol" fill-rule="evenodd" d="M503.24,224.17L495.27,243.59L496.67,245.26L647.92,301.76L655.68,286.01L656.29,283.2L653.68,281.66Z"/>
+<circle cx="660.72" cy="289.5" r="3.2" class="dot"/>
+<circle cx="687.28" cy="323.84" r="3.2" class="dot"/>
+<circle cx="705.62" cy="352.7" r="3.2" class="dot"/>
+<circle cx="713.4" cy="358.26" r="3.2" class="dot"/>
+<path class="symbol" fill-rule="evenodd" d="M756.56,385.05L728.05,361.63L720.98,369.7L750.09,393.05Z"/>
+<path class="symbol" fill-rule="evenodd" d="M759.9,390.47L753.3,397.27L762.06,407.59L765.01,409.4L772.27,403.14Z"/>
+<circle cx="775.36" cy="418.44" r="3.2" class="dot"/>
+<circle cx="772.94" cy="428.94" r="3.2" class="dot"/>
+<path class="symbol" fill-rule="evenodd" d="M171.89,188.55L175.34,178.13L174.61,177L160.73,173.01L157.38,173.06L154.53,183.42L155.54,184.22Z"/>
+<circle cx="139.4" cy="157.09" r="3.2" class="dot"/>
+<path class="symbol" fill-rule="evenodd" d="M107.65,156.8L98.38,186.71L137.72,197.4L146.39,167.55L143.78,166Z"/>
+<circle cx="190.02" cy="221.55" r="3.2" class="dot"/>
+<path class="symbol" fill-rule="evenodd" d="M99.96,195.67L96.18,205.82L95.77,207.69L96.77,208.49L175.06,231.74L177.07,230.61L180.46,219.59L179.12,218.52Z"/>
+<path class="symbol" fill-rule="evenodd" d="M96.11,230.48L92.18,244.9L99.75,247.13L98.6,250.61L99.94,251.68L110.6,254.19L112.29,250.05L129.58,254.58L130.85,257.79L148.47,262.6L150.89,262.34L154.96,246.38L153.62,245.3L97.52,229.42Z"/>
+<path class="symbol" fill-rule="evenodd" d="M81.55,445.11L77.02,459.6L78.42,461.27L118.57,470.96L121.53,470.03L124.32,456.34Z"/>
+<path class="symbol" fill-rule="evenodd" d="M116.2,480.04L102.72,479.67L102.37,507.4L103.38,508.21L115.52,507.51L116.33,481.25Z"/>
+<circle cx="143.94" cy="471.64" r="3.2" class="dot"/>
+<circle cx="644.62" cy="686.36" r="3.2" class="dot"/>
+<circle cx="689.28" cy="680.52" r="3.2" class="dot"/>
+<path class="symbol" fill-rule="evenodd" d="M728.91,675.96L713.89,672.71L712.53,677.11L709.38,676.23L708.58,677.23L705.86,688.79L724.09,693.52Z"/>
+<circle cx="729.47" cy="639.5" r="3.2" class="dot"/>
+<g transform="translate(269.85 359.13)"><path d="M-4 -4L4 4M-4 4L4 -4" stroke="#ac4222" stroke-width="2"/>
+<text x="8" y="5" text-anchor="start" class="height">11.5</text></g>
+<g transform="translate(583.37 559.5)"><path d="M-4 -4L4 4M-4 4L4 -4" stroke="#ac4222" stroke-width="2"/>
+<text x="8" y="5" text-anchor="start" class="height">14.0</text></g>
+<g transform="translate(714.58 389.56)"><path d="M-4 -4L4 4M-4 4L4 -4" stroke="#ac4222" stroke-width="2"/>
+<text x="-8" y="5" text-anchor="end" class="height">12.0</text></g>
+<g transform="translate(95.6 400.07)"><path d="M-4 -4L4 4M-4 4L4 -4" stroke="#ac4222" stroke-width="2"/>
+<text x="-8" y="5" text-anchor="end" class="height">13.0</text></g>
+<g transform="translate(758.16 326.74)"><path d="M-4 -4L4 4M-4 4L4 -4" stroke="#ac4222" stroke-width="2"/>
+<text x="-8" y="5" text-anchor="end" class="height">13.0</text></g>
+<g transform="translate(202.27 608.68)"><path d="M-4 -4L4 4M-4 4L4 -4" stroke="#ac4222" stroke-width="2"/>
+<text x="8" y="5" text-anchor="start" class="height">13.1</text></g>
+<text x="430" y="430" text-anchor="middle" style="font-size:21px;font-weight:700">경마장</text>
+<g transform="translate(56 673)"><path d="M0 -6V0H100V-6M50 0V-6" stroke="#193839" stroke-width="2" fill="none"/><text x="108" y="4">100 m</text></g>
+<rect x="42" y="735" width="16" height="11" class="track"/><text x="67" y="746">주로 추정</text>
+<rect x="171" y="735" width="16" height="11" class="symbol"/><text x="196" y="746">건물 기호 17개</text>
+<circle cx="342" cy="740" r="3.2" class="dot"/><text x="354" y="746">작은 기호 20개</text>
+<text x="498" y="746" style="fill:#ac4222">×　표고 6점 (m) · 인천만 평균해면 기준</text>
+<text x="42" y="777">선별 전사 · 단순화 · 좌표 변환　/　빈 곳의 토지 이용과 건물 높이는 미상</text>
+<a href="https://museum.seoul.go.kr/archive/archiveNew/NR_relicView.do?cdLanguage=KOR&amp;mcseqno1=055810&amp;mcseqno2=00000&amp;mcsjgbnc=PS01003026001"><text x="42" y="804" style="font-size:14px;text-decoration:underline">서울특별시, 한강 서울지구 지형도 제12도엽 (1986) · 서울역사박물관 소장 055810 · 공공누리 제1유형</text></a>
+</svg>
