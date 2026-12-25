@@ -12,7 +12,7 @@ function isNarrow(ring,limit){
 // One owner per feature, even across 500 m chunk / 2 km region boundaries.
 // Cull by feature bounds, not by owner. Coordinates stay relative to the region.
 export function historyLayer(data,view=[-Infinity,-Infinity,Infinity,Infinity]){
- if(data?.schema!==1||data.id!=='ttukseom-1986'||!view)return []
+ if(data?.schema!==1||!['ttukseom-1957','ttukseom-1986'].includes(data.id)||!view)return []
  const [west,north,east,south]=view
  const features=[]
  function add(id,kind,rings,extra={}){
@@ -23,6 +23,10 @@ export function historyLayer(data,view=[-Infinity,-Infinity,Infinity,Infinity]){
   const chunk=Math.floor((x-q.x+1000)/500)+4*Math.floor((z-q.z+1000)/500)
   features.push({id:data.id+'/'+id,kind,region:q.id,chunk,bounds:[x0,z0,x1,z1],
    rings:rings.map(r=>r.map(([a,b])=>[a-q.x,b-q.z])),...extra})
+ }
+ if(data.id==='ttukseom-1957'){
+  add('outline','outline',[data.outline])
+  return features
  }
  add('track','track',[data.track.outer,data.track.inner])
  data.buildingSymbols.forEach((r,i)=>{

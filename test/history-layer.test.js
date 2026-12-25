@@ -1,3 +1,6 @@
+import early from '../public/history/ttukseom-1957.json' with {type:'json'}
+import registration from '../research/history/ttukseom-1957-registration.json' with {type:'json'}
+import {comparison} from '../research/history/compare.js'
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import {readFileSync} from 'node:fs'
@@ -107,4 +110,20 @@ test('정적 미리보기는 현재 자료와 같고 외부 지도·스크립트
  assert.doesNotMatch(svg,/<(?:script|image|foreignObject)|NaN|Infinity/)
  assert.match(svg,/서울역사박물관 소장 055810 · 공공누리 제1유형/)
  assert.equal((svg.match(/class="height"/g)||[]).length,6)
+})
+
+test('1957년 도면 격자 내부 오차는 지상 정확도와 분리하고 별도 외곽만 반환한다',()=>{
+ assert.equal(early.source.sha256,registration.sourceSha256)
+ const checks=registration.samples.filter(s=>!s.fit)
+ assert.equal(checks.length,8)
+ assert.equal(registration.samples.length,12)
+ const [a,b,t]=registration.pixelToGrid
+ const errors=checks.map(({pixel:[u,v],grid})=>distance(grid,t.map((n,i)=>u*a[i]+v*b[i]+n)))
+ assert.equal(+Math.sqrt(errors.reduce((s,e)=>s+e*e,0)/errors.length).toFixed(3),early.gridCheck.rmseM)
+ assert.equal(+Math.max(...errors).toFixed(3),early.gridCheck.maxM)
+ assert.deepEqual(historyLayer(early).map(f=>f.id),['ttukseom-1957/outline'])
+ assert.equal(early.outline.length,34)
+ assert.deepEqual(historyLayer(early,[14500,4000,15500,4500]),[])
+ assert.equal(Math.round(distance(centroid(early.outline),centroid(data.track.outer))),46)
+ assert.equal(comparison(),readFileSync('public/history/ttukseom-comparison.svg','utf8'))
 })

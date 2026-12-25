@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 880 820" width="880" height="820" lang="ko">
+<title>뚝섬 경마장 일대의 두 지도 · 1957년과 1986년</title>
+<desc>북쪽이 위다. 1957년 도면에서 판독한 외곽은 주황 점선, 1986년 외곽은 청록 실선이다. 시대별 위치 차이의 원인은 미상이다.</desc>
+<style>text{font-family:'Apple SD Gothic Neo','Noto Sans KR',sans-serif;fill:#193839;font-size:16px}</style>
+<rect width="880" height="820" fill="#fffdf4"/>
+<text x="44" y="54" style="font-size:30px;font-weight:700">뚝섬 경마장 일대　1957 · 1986</text>
+<text x="44" y="90">두 지도의 외곽선을 각각 서울 투어 좌표로 옮긴 결과</text>
+<path d="M44 117H836M44 707H836" stroke="#a8b5ab"/>
+<path d="M44 156h48" stroke="#aa481f" stroke-width="4" stroke-dasharray="9 5"/>
+<text x="106" y="162">1957년판 · 1956년 항공측량 수정</text>
+<path d="M426 156h48" stroke="#116664" stroke-width="4"/>
+<text x="488" y="162">1986년판 · 8월 촬영, 10월 조사</text>
+<text x="804" y="222" text-anchor="middle">북</text><path d="M804 230l9 30-9-5-9 5Z" fill="#193839"/>
+<path d="M212.8,246.73L189,266.64L177.96,280.31L169.4,294.31L161.23,311.93L155.14,331.76L151.66,353.14L150.15,387.09L153.32,405.01L158.91,422.67L167.71,441.81L177.39,457.82L187.35,470.75L199.39,483.15L215.79,496.31L229.24,504.9L256.04,518.16L304.96,535.42L639.18,648.04L653.59,651.36L669.89,652.35L687.4,650.47L707.81,644.32L724.67,636.42L739.19,626.64L750.02,616.65L766.78,596.59L773.04,586.78L785.12,562.96L795.34,530.51L799.74,492.3L797.54,463.62L789.57,435.25L776.82,410.75L767.87,398.62L757.5,387.56L735.88,371.32L726.17,366.27L574.39,310.45L365.38,231.25L334.01,223.66L312.89,220.45L291.76,219.98L277.54,221.21L262.9,224.3L230.33,236.63Z" stroke="#116664" stroke-width="3" fill="#9cd3c3" fill-opacity=".32"/>
+<path d="M121.03,387.57L123.24,361.85L130.67,334.58L147.07,308.01L168.7,288.21L192.58,273.7L220.2,262.18L253.05,255.93L288.14,252.69L313.54,259.33L439.8,300.14L568.31,346.98L683.36,387.86L711.01,402.06L735.68,426.86L750.65,453.23L761.9,491.73L764.93,531.03L761.98,564.32L751.56,593.87L733.68,625.74L709.82,655.38L683.71,675.96L656.09,687.47L623.98,690.7L598.58,684.05L478.3,641.69L343.08,595.65L206.37,548.86L177.97,532.4L151.05,508.37L133.84,475.21L124.09,441.24L120.32,412.53Z" stroke="#aa481f" stroke-width="3" stroke-dasharray="9 5" fill="none"/>
+<text x="446" y="449" text-anchor="middle" style="font-size:24px;font-weight:700">도형 중심 간 약 46 m</text>
+<text x="446" y="480" text-anchor="middle">시설의 실제 이동 여부는 미상</text>
+<path d="M48 656v7h100v-7M98 656v7" stroke="#193839" fill="none" stroke-width="2"/>
+<text x="160" y="668">100 m</text>
+<text x="44" y="740">서울역사박물관 소장 · 공공누리 제1유형 · 외곽 선별 전사와 좌표 변환</text>
+<a href="https://museum.seoul.go.kr/archive/archiveNew/NR_archiveView.do?ctgryId=CTGRY785&amp;fileId=H-TRNS-67516-785&amp;fileSn=300&amp;type=C&amp;upperNodeId=CTGRY785"><text x="44" y="770" text-decoration="underline">1901공병기지측지부대, 서울특별시 지도 제6장 (1957)</text></a>
+<a href="https://museum.seoul.go.kr/archive/archiveNew/NR_relicView.do?cdLanguage=KOR&amp;mcseqno1=055810&amp;mcseqno2=00000&amp;mcsjgbnc=PS01003026001"><text x="44" y="796" text-decoration="underline">서울특별시, 한강 서울지구 지형도 제12도엽 (1986)</text></a>
+</svg>
