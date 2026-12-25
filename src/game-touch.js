@@ -25,9 +25,24 @@ export function touchSelection(target,changed){
  }
 }
 
-export function touchControls(canvas,pad,{steer,look,zoom,tap}){
+export function touchControls(canvas,pad,{steer,look,zoom,tap,sprintButton,sprint}){
  const knob=pad.querySelector('.knob'),touches=new Map()
- let stick
+ let stick,runner
+ function releaseSprint(){
+  if(runner===undefined)return
+  runner=undefined
+  sprintButton.setAttribute('aria-pressed','false')
+  sprint(false)
+ }
+ sprintButton.addEventListener('pointerdown',e=>{
+  if(runner!==undefined||e.button!==0)return
+  e.preventDefault()
+  runner=e.pointerId
+  sprintButton.setPointerCapture(runner)
+  sprintButton.setAttribute('aria-pressed','true')
+  sprint(true)
+ })
+ sprintButton.oncontextmenu=e=>e.preventDefault()
  function release(){
   if(!stick)return
   stick=null
@@ -53,6 +68,7 @@ export function touchControls(canvas,pad,{steer,look,zoom,tap}){
  })
  for(const event of ['pointerup','pointercancel','lostpointercapture']){
   pad.addEventListener(event,e=>{if(stick?.id===e.pointerId)release()})
+  sprintButton.addEventListener(event,e=>{if(runner===e.pointerId)releaseSprint()})
  }
  pad.oncontextmenu=e=>e.preventDefault()
  const gap=()=>{
@@ -83,7 +99,7 @@ export function touchControls(canvas,pad,{steer,look,zoom,tap}){
  for(const event of ['lostpointercapture','pointercancel']){
   canvas.addEventListener(event,e=>touches.delete(e.pointerId))
  }
- function cancel(){touches.clear();release()}
+ function cancel(){touches.clear();release();releaseSprint()}
  window.addEventListener('blur',cancel)
  window.addEventListener('resize',cancel)
  document.addEventListener('visibilitychange',cancel)

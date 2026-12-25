@@ -34,6 +34,9 @@ export function gamePanel(){
  #gameHud footer.glass{bottom:var(--b);left:50%;transform:translateX(-50%);width:max-content;max-width:calc(100% - var(--l) - var(--r));text-align:center;flex-direction:column;padding:10px 18px}
  #gameHud small{font-weight:500;color:#44645e;word-break:keep-all}
  #gameHud output{font-variant-numeric:tabular-nums;color:var(--active);word-break:keep-all;text-wrap:balance}
+ #gameHud .breath{display:flex;align-items:center;gap:6px;width:min(100%,232px);color:#076550;font-size:12px;white-space:nowrap;font-variant-numeric:tabular-nums}
+ #gameHud .breath progress{accent-color:currentColor;flex:1;min-width:24px;width:0;height:12px}
+ #gameHud .breath[data-state=exhausted]{color:#b62723}
  #gameHud .touchOnly{display:none}
  #gameHud.showcase footer>*:not(output,.endShow){display:none}
  #gameHud.showcase .endShow{background:var(--active);color:white;padding:0 18px}
@@ -53,7 +56,11 @@ export function gamePanel(){
  #gameHud button[data-insert]{justify-content:center;white-space:nowrap;min-height:36px;margin:4px 0;
   border-radius:12px;font-size:14px;padding:0 16px;background:#e0f2ff;color:#134e76}
  #gameHud button[data-insert][aria-pressed=true]{background:#146392;color:white}
- #gameHud button[data-destination]{width:100%;border-radius:16px;background:var(--active);color:white;gap:7px}
+ #gameHud .travel{width:100%;gap:5px;justify-content:flex-end}
+ #gameHud button[data-sprint]{flex:0 0 60px;border-radius:16px;padding:0;background:#124454;color:white;touch-action:none;user-select:none;-webkit-touch-callout:none}
+ #gameHud button[data-sprint][aria-pressed=true]{background:#d5fcde;color:#154e40;box-shadow:inset 0 0 0 2px var(--active)}
+ #gameHud:has(.breath[data-state=exhausted]) button[data-sprint]{background:#ffe4dd;color:#96251c;box-shadow:none}
+ #gameHud button[data-destination]{flex:1;border-radius:16px;background:var(--active);color:white;gap:5px;padding:0 4px;font-size:14px}
  #gameHud button[data-destination][aria-pressed=true]{background:#cef6e8;color:#09544c;box-shadow:inset 0 0 0 2px var(--active)}
  #gameHud [data-destination][aria-pressed=false] .cancelPick,#gameHud [data-destination][aria-pressed=true] .startPick{display:none}
  @media(min-width:681px) and (min-height:481px) and (not (any-pointer:coarse)){
@@ -82,6 +89,7 @@ export function gamePanel(){
   #gameHud .touchActions{gap:3px}
   #gameHud .touchActions button{padding:0 5px;font-size:12px}
   #gameHud button[data-destination] svg{display:none}
+  #gameHud button[data-sprint]{flex-basis:48px;font-size:13px}
   #gameHud footer.glass{padding:8px}
  }
  @media(max-height:420px){
@@ -99,16 +107,36 @@ export function gamePanel(){
  <svg viewBox="0 0 100 100" fill="none" stroke="white" stroke-linecap="round" stroke-linejoin="round" stroke-width="2.4" aria-hidden="true">
  <path d="M45 16l5-5 5 5M84 45l5 5-5 5M45 84l5 5 5-5M16 45l-5 5 5 5"/><circle cx="50" cy="50" r="32" opacity=".24" stroke-width="1"/></svg><div class="knob"></div></div>
  <footer class="glass"><output>거리 모형을 불러오는 중…</output>
+ <div class="breath" hidden><span></span><progress aria-label="남은 숨" max="100" value="100"></progress><b></b></div>
  <button data-insert hidden aria-pressed="false" title="기존 목적지를 유지하고 그 앞에 경유지 추가">경유지 추가</button>
- <small class="desktopOnly">우클릭 경로 교체 · Shift + 클릭 경유지 삽입 · N + 클릭 다음 목적지 추가<br>방향키 / Option 드래그 시선 · 스크롤 줌 · C 시점 · R 정면 · Space 일시 정지 · Esc 정지</small>
+ <small class="desktopOnly">우클릭 경로 교체 · Shift + 클릭 경유지 삽입 · N + 클릭 다음 목적지 추가<br>Space 짧게 일시 정지·재개 / 길게 뛰기 · Esc 정지<br>방향키 / Option 드래그 시선 · 스크롤 줌 · C 시점 · R 정면</small>
  <small class="touchOnly" data-hint>두 손가락으로 확대·축소</small>
  <div class="touchOnly touchActions"><button data-reset>정면</button><button data-pause hidden>일시 정지</button><button data-cancel hidden>정지</button></div>
- <button class="touchOnly" data-destination aria-pressed="false">
+ <div class="touchOnly travel"><button data-destination aria-pressed="false">
  <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
  <g class="startPick"><path d="M20 10c0 5-8 12-8 12S4 15 4 10a8 8 0 1 1 16 0Z"/><circle cx="12" cy="10" r="3"/></g>
  <path class="cancelPick" d="M6 6l12 12M6 18 18 6"/></svg>
  <span class="startPick">목적지</span><span class="cancelPick">선택 취소</span></button>
+ <button data-sprint aria-pressed="false" aria-description="누르는 동안 뜁니다">뛰기</button></div>
  </footer>`
  document.body.append(hud)
  return hud
+}
+
+export function sprintMeter(hud){
+ const meter=hud.querySelector('.breath'),bar=meter.querySelector('progress')
+ const label=meter.querySelector('span'),value=meter.querySelector('b')
+ const labels={running:'뛰는 중',recovering:'숨 회복',exhausted:'숨 참 · 회복 중',release:'다시 누르세요'}
+ return ({state,fraction})=>{
+  if(meter.dataset.state!==state){
+   meter.dataset.state=state
+   meter.hidden=state==='ready'
+   label.textContent=labels[state]??''
+  }
+  const percent=Math.floor(fraction*100)
+  if(bar.value!==percent||!value.textContent){
+   bar.value=percent
+   value.textContent=percent+'%'
+  }
+ }
 }

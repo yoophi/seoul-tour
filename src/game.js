@@ -6,7 +6,8 @@ import {gameAvatar,gamePlayer,size,turnTowards} from './game-player.js'
 import {clamp} from './metro-grid.js'
 import {desktopControls} from './game-desktop.js'
 import {multiplayer} from './game-multi.js'
-import {gamePanel} from './game-hud.js'
+import {gamePanel,sprintMeter} from './game-hud.js'
+import {gameSprint} from './game-sprint.js'
 import {touchControls,touchSelection} from './game-touch.js'
 import {steeringMap,steer} from './game-steering.js'
 
@@ -89,6 +90,8 @@ export function gameMode({scene,stream,environment,layers,renderer,update,canvas
  rig.enter()
  rig.tilt=settings.tilt
  const {player,moveTo,insertWaypoint,advance,stop,pause}=gamePlayer(update)
+ const sprint=gameSprint(),showSprint=sprintMeter(hud)
+ const hold=source=>down=>{sprint.hold(source,down);update()}
  const room=multi
   ?multiplayer({scene,rig,player,hud,update,height,stop:cancel,showcase}):null
  const drawDestinations=destinationMarkers(scene,hud.querySelector('.routeNumbers')),ray=new T.Raycaster()
@@ -189,9 +192,10 @@ export function gameMode({scene,stream,environment,layers,renderer,update,canvas
  const look=(dx,dy)=>{rig.look(dx,dy);update()}
  const zoom=factor=>{rig.zoom(factor);update()}
  const reset=()=>{rig.reset();update()}
- const cancelTouch=touchControls(canvas,pad,{look,zoom,steer:setStick,tap})
+ const cancelTouch=touchControls(canvas,pad,{look,zoom,steer:setStick,tap,
+  sprintButton:hud.querySelector('[data-sprint]'),sprint:hold('touch')})
  function cancel(){cancelTouch();selection.reset();stop()}
- desktopControls(canvas,{pause:()=>demo?endDemo():pause(),stop:()=>demo?endDemo():cancel(),look,zoom,reset,tap,
+ desktopControls(canvas,{pause:()=>demo?endDemo():pause(),stop:()=>demo?endDemo():cancel(),look,zoom,reset,tap,sprint:hold('keyboard'),
   target(x,y,mode){
    selection.reset()
    if(target(x,y,mode)===false&&mode==='destination')stop('바닥이 보이는 곳을 선택하세요')
@@ -203,18 +207,24 @@ export function gameMode({scene,stream,environment,layers,renderer,update,canvas
  pauseButton.onclick=pause
  cancelButton.onclick=cancel
  document.addEventListener('visibilitychange',()=>{last=undefined})
+ function move(dt){
+  if(stick)return steer(player,stick,rig.camera,buildings.at(player.x,player.z),dt)
+  if(player.paused||!player.trail)return false
+  const before=player.distance
+  advance(dt)
+  if(demo&&room.spawn){
+   player.facing=player.trail?player.heading:room.spawn.facing
+   player.heading=room.spawn.facing
+  }
+  return player.distance>before
+ }
  return now=>{
   const dt=last!==undefined&&ready&&!document.hidden?Math.min(.1,(now-last)/1000):0
   last=now
-  let walking=false
-  if(stick&&ready)walking=steer(player,stick,rig.camera,buildings.at(player.x,player.z),dt)
-  else if(dt){
-   const walkingRoute=!!player.trail
-   advance(dt)
-   if(demo&&room.spawn&&walkingRoute){
-    player.facing=player.trail?player.heading:room.spawn.facing
-    player.heading=room.spawn.facing
-   }
+  const before=player.distance
+  if(dt){
+   if(demo)move(dt)
+   else sprint.step(dt,move)
   }
   const {x,z,trail,legs,progress,paused,distance}=player
   const direction=player.facing??player.heading
@@ -232,7 +242,7 @@ export function gameMode({scene,stream,environment,layers,renderer,update,canvas
   const shown={x,z,heading,facing}
   const pose={x,z,heading,span:size*4.2,walking:true,sight:rig.follow(shown,stream.floors())}
   const state=stream.sync(rig.area,pose,layers,false,environment,false)
-  const floors=stream.floors(),moving=walking||!!trail&&!paused
+  const floors=stream.floors(),moving=stick?distance>before:!!trail&&!paused
   ready=rig.place(shown,distance,moving,floors,environment.dark,stream.facades())
   hud.dataset.ready=String(ready)
   if(!ready){
@@ -246,6 +256,7 @@ export function gameMode({scene,stream,environment,layers,renderer,update,canvas
   else renderer.render(scene,rig.camera)
   const remaining=legs.reduce((sum,leg)=>sum+(leg.trail?.length??0),-progress)
   const waypoints=Math.max(0,legs.length-1)
+  showSprint(sprint)
   const meters=legs.at(-1)?.trail?' · '+Math.ceil(remaining)+'\u00a0m 남음':''
   const routed=legs.length>0
   if(!routed&&selection.mode==='insert')selection.reset()
@@ -268,6 +279,6 @@ export function gameMode({scene,stream,environment,layers,renderer,update,canvas
   const status=caption||(prompt||(paused?'일시 정지':message))+via+final+meters
   if(output.textContent!==status)output.textContent=status
   Object.assign(hud.dataset,{x,z,heading,moving,mode:rig.mode,steering:!!stick,waypoints,goal:legs.at(-1)?.point.join(',')||''})
-  if(moving||state.blending||canTurn&&(heading!==player.heading||facing!==direction))update()
+  if(moving||stick||sprint.fraction<1||state.blending||canTurn&&(heading!==player.heading||facing!==direction))update()
  }
 }
