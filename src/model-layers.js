@@ -28,13 +28,20 @@ export function toggle(selection,key){
 // the terrain skirt. Retain the original building indices for picking and shops.
 export function filterBuildings(geometry,firstFace,ends,types){
  const index=geometry.index,original=index.array.slice()
- const visibleEnds=ends.slice()
+ const visibleEnds=ends.slice(),hidden=new Set()
+ let last
  return {
+  hide(i,on=true){
+   if(on)hidden.add(i)
+   else hidden.delete(i)
+   if(last)this.apply(last)
+  },
   apply(selection){
+   last=selection
    let cursor=firstFace
    for(let i=0;i<ends.length;i++){
     const start=i?ends[i-1]:firstFace
-    if(selection[types[i]]){
+    if(selection[types[i]]&&!hidden.has(i)){
      index.array.set(original.subarray(start*3,ends[i]*3),cursor*3)
      cursor+=ends[i]-start
     }

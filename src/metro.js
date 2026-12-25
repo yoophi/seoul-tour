@@ -42,10 +42,10 @@ const showDebug=debugPanel(update),prompts=promptPanel($)
 let boundaries,wetView=false
 if(NGII_ASSETS.roads&&new URLSearchParams(location.search).get('roads')==='ngii')Object.assign(layers,preset('roads'),{ngii:true,rivers:false})
 const demoName=new URLSearchParams(location.search).get('demo')
-const rts=demoName==='rts',gathering=rts||demoName==='donggyo'||demoName==='seongsan'
+const rts=demoName==='rts',blast=demoName==='blast',gathering=rts||blast||demoName==='donggyo'||demoName==='seongsan'
 if(gathering){
  document.body.classList.add('demo')
- Object.assign(layers,preset('all'),{traffic:false,education:!rts,ngii:false})
+ Object.assign(layers,preset('all'),{traffic:false,education:!rts&&!blast,ngii:false})
 }
 const driving=!gathering&&new URLSearchParams(location.search).get('drive')==='mangwon-gangnam'
 const driveExample=()=>['망원역','강남역'].map(name=>{
@@ -387,11 +387,12 @@ async function start(){
   applyLighting(sun,sky,environment)
   if(layers.education&&gathering)await loadEducation()
   resize();paint()
-  const demo=rts?import('./rts-demo.js'):gathering?import('./school-crowd.js'):
+  const demo=blast?import('./blast-demo.js'):rts?import('./rts-demo.js'):gathering?import('./school-crowd.js'):
    new Promise((done,fail)=>walkPlanner(true).plan(driveExample(),{},(error,trail)=>error?fail(Error(error)):done(trail)))
   const [data,city]=await Promise.all([demo,streaming(scene,ground,height,update,renderer)])
   stream=city
-  demoFrame=rts?data.rtsDemo({scene,stream,environment,layers,renderer,update,canvas,camera,view,sun,height}):
+  demoFrame=blast?data.blastDemo({scene,stream,environment,layers,renderer,update,canvas,camera,view,sun,height}):
+   rts?data.rtsDemo({scene,stream,environment,layers,renderer,update,canvas,camera,view,sun,height}):
    gathering?data.schoolCrowd({transfer:demoName==='seongsan',scene,stream,environment,layers,renderer,update,canvas,camera,view,sun,height}):
    driveDemo({points:data.points,segments:data.segments,streets:data.streets,scene,stream,environment,layers,renderer,update,textureCanvas,height})
   status.hidden=true

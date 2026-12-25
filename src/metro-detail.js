@@ -253,7 +253,7 @@ export function middle(tile,data){
    floor.scale.y=l.ground?1:0
    paint(tile.q,d,ctx,l,grid,true,false,campus,null,ngii);map.needsUpdate=true
   }
-  units.set(tile.coarse.parts[d.i],{root:group,floor,roadCell:d,apply,building:filter.mesh,region:tile.q,rowFor:hit=>d.houses[filter.pick(hit.faceIndex)]?.[0],houses:new Map(d.houses.map(row=>[row[0],row]))})
+  units.set(tile.coarse.parts[d.i],{root:group,floor,roadCell:d,apply,building:filter.mesh,filter,rows:ids,region:tile.q,rowFor:hit=>d.houses[filter.pick(hit.faceIndex)]?.[0],houses:new Map(d.houses.map(row=>[row[0],row]))})
  }
  return {root,units,apply(...args){for(const u of units.values())u.apply(...args)}}
 }
@@ -347,7 +347,7 @@ export function detail(q,d){
   const clearance=scenery(view.course,l,quarter)||view.clearance?.(q)
   if(l.trees)forest.update(view.x-q.x,view.z-q.z,view.span,quarter,clearance)
  }
- return {root,apply,floor,roadCell:d,building:filter.mesh,region:q,rowFor:hit=>d.buildingRows?.[filter.pick(hit.faceIndex)],maskBytes:lights.bytes+Math.ceil(rim.image.data.byteLength*4/3)+Object.values(d.shadows||{}).reduce((n,v)=>n+v.byteLength,0),facade:filter.mesh,move,labels:d.guide.map(([kind,name,x,z])=>({kind,name,x:q.x+x,z:q.z+z,y:h(x,z)+10})),dispose:()=>{lights.dispose();rim.dispose()}}
+ return {root,apply,floor,roadCell:d,building:filter.mesh,filter,trim,rows:d.buildingRows,region:q,rowFor:hit=>d.buildingRows?.[filter.pick(hit.faceIndex)],maskBytes:lights.bytes+Math.ceil(rim.image.data.byteLength*4/3)+Object.values(d.shadows||{}).reduce((n,v)=>n+v.byteLength,0),facade:filter.mesh,move,labels:d.guide.map(([kind,name,x,z])=>({kind,name,x:q.x+x,z:q.z+z,y:h(x,z)+10})),dispose:()=>{lights.dispose();rim.dispose()}}
 }
 export function dispose(entry){
  if(!entry)return
